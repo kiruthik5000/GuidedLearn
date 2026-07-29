@@ -7,7 +7,7 @@ const roadmapSchema = new mongoose.Schema(
         slug: {type: String},
         description: {type: String},
         category: {type: String, default: 'OTHER'},
-        createdAt: {type: Date, default: Date.now()}
+        createdAt: {type: Date, default: Date.now}
     }
 );
 

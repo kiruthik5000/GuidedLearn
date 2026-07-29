@@ -14,16 +14,18 @@ const userProgressSchema = new mongoose.Schema({
     },
     resourceId: {
         type: mongoose.Schema.Types.ObjectId,
-        required: true    // matches resource._id inside node.resources array
+        required: true
     },
     status: {
         type: String,
         enum: ['NOT_STARTED', 'IN_PROGRESS', 'DONE'],
         default: 'NOT_STARTED'
-    }
+    },
+    bestScore: { type: Number, default: 0 },
+    attempts: [{ score: Number, submittedAt: { type: Date, default: Date.now } }],
+    completedAt: { type: Date }
 }, { timestamps: true });
 
-// prevent duplicate progress docs per user+resource
 userProgressSchema.index({ userId: 1, resourceId: 1 }, { unique: true });
 
 const userProgress = mongoose.model('UserProgress', userProgressSchema);

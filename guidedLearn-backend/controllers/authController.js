@@ -1,4 +1,6 @@
 import User from "../models/user.js";
+import Node from "../models/node.js";
+import UserProgress from "../models/userProgress.js";
 
 // Register user
 const register = async (req, res) => {
@@ -22,7 +24,8 @@ const register = async (req, res) => {
         const user = new User({
             username,
             email,
-            password
+            password,
+            enrolledRoadmaps: [] // empty by default
         });
 
         await user.save();
@@ -32,6 +35,7 @@ const register = async (req, res) => {
             _id: user._id,
             username: user.username,
             email: user.email,
+            enrolledRoadmaps: user.enrolledRoadmaps || [],
             createdAt: user.createdAt
         };
 
@@ -70,7 +74,8 @@ const login = async (req, res) => {
         const userResponse = {
             _id: user._id,
             username: user.username,
-            email: user.email
+            email: user.email,
+            enrolledRoadmaps: user.enrolledRoadmaps || []
         };
 
         return res.status(200).json({
@@ -82,7 +87,73 @@ const login = async (req, res) => {
     }
 };
 
+// Enroll in a roadmap
+const enroll = async (req, res) => {
+    try {
+        const { userId, roadmapId } = req.body;
+        if (!userId || !roadmapId) {
+            return res.status(400).json({ message: "userId and roadmapId are required." });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        // Add if not already enrolled
+        if (!user.enrolledRoadmaps.includes(roadmapId)) {
+            user.enrolledRoadmaps.push(roadmapId);
+            await user.save();
+        }
+
+        return res.status(200).json({
+            message: "Enrolled in roadmap successfully",
+            enrolledRoadmaps: user.enrolledRoadmaps
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Enrollment failed", error: error.message });
+    }
+};
+
+// Unenroll from a roadmap (remove connection without deleting global roadmap, and reset progress)
+const unenroll = async (req, res) => {
+    try {
+        const { userId, roadmapId } = req.body;
+        if (!userId || !roadmapId) {
+            return res.status(400).json({ message: "userId and roadmapId are required." });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        // Remove from enrolled array
+        user.enrolledRoadmaps = user.enrolledRoadmaps.filter(id => id !== roadmapId);
+        await user.save();
+
+        // Reset progress: Find all node ObjectIds belonging to this roadmapId
+        const roadmapNodes = await Node.find({ roadmapId });
+        const nodeIds = roadmapNodes.map(n => n._id);
+
+        // Delete matching progress records for this user and nodes
+        await UserProgress.deleteMany({
+            userId: user._id,
+            nodeId: { $in: nodeIds }
+        });
+
+        return res.status(200).json({
+            message: "Unenrolled from roadmap and progress reset successfully",
+            enrolledRoadmaps: user.enrolledRoadmaps
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Unenrollment failed", error: error.message });
+    }
+};
+
 export default {
     register,
-    login
+    login,
+    enroll,
+    unenroll
 };
