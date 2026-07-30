@@ -613,7 +613,42 @@ const clearAndSeedDB = async (req, res) => {
             await questionObj.save();
         }
 
-        // 5. Recreate and enroll the user if user payload exists in the request body
+        // 5. Seed SQL Roadmap & Single SQL Node
+        const sqlRoadmapObj = new Roadmap({
+            id: "sql-roadmap",
+            title: "SQL Query Mastery Roadmap",
+            slug: "sql-roadmap",
+            description: "Dedicated single-node SQL evaluation roadmap executing live SQLite queries.",
+            category: "Database & SQL"
+        });
+        await sqlRoadmapObj.save();
+
+        const sqlNodeObj = new Node({
+            id: "sql-node-1",
+            roadmapId: "sql-roadmap",
+            parentId: "",
+            title: "1. Live SQL Query Evaluation Test",
+            description: "Test your SQL querying skills with real-time database snapshot evaluation.",
+            order: 1,
+            isOptional: false,
+            contentType: "SQL_TEST",
+            passingScore: 100,
+            content: `# Live SQL Query Evaluation Test\n\nWrite and run SQL queries against the isolated **employees** snapshot database.\n\n### Available Database Tables\n- **departments** (\`department_id\`, \`name\`, \`location\`, \`budget\`)\n- **employees** (\`employee_id\`, \`first_name\`, \`last_name\`, \`email\`, \`hire_date\`, \`salary\`, \`department_id\`)\n- **projects** (\`project_id\`, \`name\`, \`department_id\`, \`budget\`, \`status\`)\n- **employee_projects** (\`employee_id\`, \`project_id\`, \`role\`, \`hours_allocated\`)\n- **performance_reviews** (\`review_id\`, \`employee_id\`, \`review_date\`, \`rating\`, \`comments\`)`
+        });
+        await sqlNodeObj.save();
+
+        const sqlQObj = new sqlQuestion({
+            id: "sql-q-1",
+            nodeId: "sql-node-1",
+            questionText: "Write a SQL query to retrieve the name and location of all departments from the departments table.",
+            questionType: "EASY",
+            correctQuery: "SELECT name, location FROM departments;",
+            snapshots: ["test_v1.db"],
+            points: 1
+        });
+        await sqlQObj.save();
+
+        // 6. Recreate and enroll the user if user payload exists in the request body
         let responseUser = null;
         if (req.body.user) {
             const { username, email, password } = req.body.user;
@@ -622,7 +657,7 @@ const clearAndSeedDB = async (req, res) => {
                     username,
                     email,
                     password,
-                    enrolledRoadmaps: [roadmapId]
+                    enrolledRoadmaps: [roadmapId, "sql-roadmap"]
                 });
                 await newUser.save();
                 responseUser = newUser;
@@ -631,7 +666,7 @@ const clearAndSeedDB = async (req, res) => {
         }
 
         return res.status(200).json({
-            message: "Database cleared and Web Development roadmap seeded successfully.",
+            message: "Database cleared, Web Development & SQL roadmaps seeded successfully.",
             roadmap: roadmapObj,
             user: responseUser
         });

@@ -12,7 +12,37 @@ export default function RoadmapView({ user, showToast }) {
   const [error, setError] = useState("");
   const [selectedNode, setSelectedNode] = useState(null);
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true);
+  
+  // Dynamic resizing & expansion state for details panel
+  const [detailWidth, setDetailWidth] = useState(480);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+
   const nodeRefs = useRef({});
+
+  // Mouse move listener for resizing details panel
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isResizing) return;
+      const newWidth = window.innerWidth - e.clientX;
+      if (newWidth >= 320 && newWidth <= window.innerWidth - 120) {
+        setDetailWidth(newWidth);
+      }
+    };
+
+    const handleMouseUp = () => {
+      if (isResizing) setIsResizing(false);
+    };
+
+    if (isResizing) {
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseup", handleMouseUp);
+    }
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isResizing]);
 
   const fetchRoadmapAndNodes = async (showLoadingSpinner = true) => {
     if (showLoadingSpinner) setLoading(true);
@@ -20,7 +50,6 @@ export default function RoadmapView({ user, showToast }) {
       const roadmapResponse = await api.get(`/api/roadmaps/${roadmapId}`);
       setRoadmap(roadmapResponse.data);
 
-      // Fetch nodes with lock status and user progress computed server-side
       const nodesResponse = await api.get(
         `/api/nodes?roadmapId=${roadmapId}&userId=${user._id}`
       );
@@ -47,7 +76,6 @@ export default function RoadmapView({ user, showToast }) {
       fetchRoadmapAndNodes(true);
     });
 
-    // Listen for progress updates from child test tabs
     let channel;
     const handleRefresh = () => fetchRoadmapAndNodes(false);
 
@@ -62,7 +90,6 @@ export default function RoadmapView({ user, showToast }) {
       console.warn("BroadcastChannel not supported:", e);
     }
 
-    // Storage fallback for cross-tab sync
     const handleStorageChange = (e) => {
       if (e.key === "guidedlearn_progress_refresh") {
         handleRefresh();
@@ -114,7 +141,6 @@ export default function RoadmapView({ user, showToast }) {
     const currentStatus = getStatus(selectedNode.id);
     const newStatus = currentStatus === "DONE" ? "NOT_STARTED" : "DONE";
 
-    // Optimistic UI Update (avoids canvas flashing/re-rendering full loading)
     setNodes(prevNodes =>
       prevNodes.map(n =>
         n.id === selectedNode.id ? { ...n, status: newStatus } : n
@@ -130,10 +156,8 @@ export default function RoadmapView({ user, showToast }) {
       });
 
       showToast(`Progress for "${selectedNode.title}" updated successfully!`, "success");
-      // Silently refresh full roadmap data in background
       fetchRoadmapAndNodes(false);
     } catch (err) {
-      // Revert optimistic update on failure
       setNodes(prevNodes =>
         prevNodes.map(n =>
           n.id === selectedNode.id ? { ...n, status: currentStatus } : n
@@ -143,26 +167,18 @@ export default function RoadmapView({ user, showToast }) {
     }
   };
 
-  // Simple markdown renderer with XSS sanitization
   const renderMarkdown = (text) => {
     if (!text) return <p className="text-sm text-on-surface-variant italic">No content available for this topic yet.</p>;
 
     let rawHtml = text
-      // Code blocks
       .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-3.5 my-4 overflow-x-auto"><code class="text-xs text-secondary font-mono">$2</code></pre>')
-      // Inline code
       .replace(/`([^`]+)`/g, '<code class="bg-surface-container-low border border-outline-variant px-1.5 py-0.5 rounded text-xs text-primary font-mono">$1</code>')
-      // Headers
       .replace(/^### (.+)$/gm, '<h4 class="text-base font-bold text-on-surface mt-5 mb-2.5">$1</h4>')
       .replace(/^## (.+)$/gm, '<h3 class="text-lg font-bold text-on-surface mt-6 mb-3">$1</h3>')
       .replace(/^# (.+)$/gm, '<h2 class="text-xl font-extrabold text-on-surface mt-6 mb-4 pb-1.5 border-b border-outline-variant/30">$1</h2>')
-      // Bold
       .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-on-surface">$1</strong>')
-      // Italic
       .replace(/\*(.+?)\*/g, '<em class="italic">$1</em>')
-      // Unordered list items
       .replace(/^- (.+)$/gm, '<li class="ml-5 mb-2 text-sm text-on-surface-variant list-disc">$1</li>')
-      // Line breaks
       .replace(/\n\n/g, '<br/><br/>')
       .replace(/\n/g, '<br/>');
 
@@ -171,10 +187,9 @@ export default function RoadmapView({ user, showToast }) {
     return <div className="prose-custom text-sm text-on-surface-variant leading-relaxed space-y-4" dangerouslySetInnerHTML={{ __html: cleanHtml }} />;
   };
 
-
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-on-background">
-      {/* Sidebar (with transition layout and close toggle) */}
+    <div className={`flex h-screen overflow-hidden bg-background text-on-background ${isResizing ? "select-none cursor-col-resize" : ""}`}>
+      {/* Sidebar */}
       <aside className={`flex flex-col h-screen bg-surface-container-low border-r border-outline-variant shrink-0 transition-all duration-300 z-30 ${
         leftSidebarOpen ? "w-64" : "w-0 overflow-hidden border-r-0"
       }`}>
@@ -201,8 +216,7 @@ export default function RoadmapView({ user, showToast }) {
             </button>
           </nav>
 
-          {/* Node list in sidebar */}
-          <div className="border-t border-outline-variant pt-3 space-y-1">
+          <div className="border-t border-outline-variant pt-3 space-y-1 overflow-y-auto">
             <p className="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-wider px-2 mb-2">Topics</p>
             {nodes.filter(n => !n.isOptional).map((n) => {
               const status = getStatus(n.id);
@@ -213,7 +227,7 @@ export default function RoadmapView({ user, showToast }) {
                   onClick={() => handleNodeClick(n)}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition-all ${
                     selectedNode?.id === n.id
-                      ? "bg-primary/15 text-primary"
+                      ? "bg-primary/15 text-primary font-semibold"
                       : locked
                         ? "text-on-surface-variant/40 cursor-not-allowed"
                         : "text-on-surface-variant hover:bg-surface-variant"
@@ -254,7 +268,7 @@ export default function RoadmapView({ user, showToast }) {
           </div>
         </header>
 
-        {/* Interactive Nodes Canvas (Scrollable) */}
+        {/* Interactive Nodes Canvas */}
         <div className="flex-1 overflow-auto bg-background grid-bg p-8 flex items-start justify-center cursor-grab active:cursor-grabbing select-none" id="roadmap-canvas">
           {loading ? (
             <div className="text-on-surface-variant text-sm py-20">Loading nodes...</div>
@@ -268,7 +282,6 @@ export default function RoadmapView({ user, showToast }) {
                 height: `${nodes.filter(n => !n.isOptional).length * 180 + 100}px`
               }}
             >
-              {/* SVG Connectors Canvas */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
                 <defs>
                   <filter id="glow-heavy" x="-20%" y="-20%" width="140%" height="140%">
@@ -281,7 +294,6 @@ export default function RoadmapView({ user, showToast }) {
                   </filter>
                 </defs>
 
-                {/* 1. Draw Winding Curves between Main required steps */}
                 {nodes.filter(n => !n.isOptional).map((mainNode, i, arr) => {
                   if (i === arr.length - 1) return null;
                   const nextNode = arr[i + 1];
@@ -322,7 +334,6 @@ export default function RoadmapView({ user, showToast }) {
                   );
                 })}
 
-                {/* 2. Draw Branch Curves to Optional Nodes */}
                 {nodes.filter(n => !n.isOptional).map((mainNode, i) => {
                   const optionalNodes = nodes.filter(n => n.isOptional && n.parentId === mainNode.id);
                   if (optionalNodes.length === 0) return null;
@@ -353,7 +364,6 @@ export default function RoadmapView({ user, showToast }) {
                 })}
               </svg>
 
-              {/* Render Node Cards */}
               {nodes.filter(n => !n.isOptional).map((mainNode, i) => {
                 const optionalNodes = nodes.filter(n => n.isOptional && n.parentId === mainNode.id);
                 const mainStatus = getStatus(mainNode.id);
@@ -413,7 +423,6 @@ export default function RoadmapView({ user, showToast }) {
                       </div>
                     </div>
 
-                    {/* Optional Nodes */}
                     {optionalNodes.map((optNode) => {
                       const optStatus = getStatus(optNode.id);
                       const optLocked = isLocked(optNode.id);
@@ -476,10 +485,29 @@ export default function RoadmapView({ user, showToast }) {
         </div>
       </main>
 
-      {/* Details Side Panel (Enlarged to 480px width for premium readability) */}
+      {/* Details Side Panel (Now Resizable & Expandable) */}
       {selectedNode && (
-        <aside className="w-full md:w-[480px] bg-surface-container-high border-l border-outline-variant h-full flex flex-col shrink-0 z-20 shadow-[-10px_0_20px_rgba(0,0,0,0.15)] animate-slide-in">
-          {/* Header */}
+        <aside
+          className={`relative bg-surface-container-high border-l border-outline-variant h-full flex flex-col shrink-0 z-20 shadow-[-10px_0_20px_rgba(0,0,0,0.15)] transition-all ${
+            isResizing ? "transition-none" : "duration-200"
+          }`}
+          style={{ width: isExpanded ? "100%" : `${detailWidth}px` }}
+        >
+          {/* DRAGGABLE RESIZE HANDLE ON LEFT EDGE */}
+          {!isExpanded && (
+            <div
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setIsResizing(true);
+              }}
+              className="absolute left-0 top-0 bottom-0 w-2 -ml-1 cursor-col-resize hover:bg-primary/50 active:bg-primary z-30 group flex items-center justify-center"
+              title="Drag to resize panel"
+            >
+              <div className="w-0.5 h-8 bg-outline-variant group-hover:bg-primary rounded-full"></div>
+            </div>
+          )}
+
+          {/* Header Bar with Expand & Close Actions */}
           <div className="p-5 border-b border-outline-variant bg-surface-container-high/90 backdrop-blur-md">
             <div className="flex items-center justify-between mb-3">
               <span className={`inline-block px-2.5 py-0.5 font-bold text-[10px] rounded border ${
@@ -491,19 +519,41 @@ export default function RoadmapView({ user, showToast }) {
               }`}>
                 {getStatus(selectedNode.id)}
               </span>
-              {selectedNode.bestScore > 0 && (
-                <span className="text-[10px] text-on-surface-variant">Best Attempt: {selectedNode.bestScore}%</span>
-              )}
+
+              {/* Action Buttons: Expand / Minimize / Close */}
+              <div className="flex items-center space-x-2">
+                {selectedNode.bestScore > 0 && (
+                  <span className="text-[10px] text-on-surface-variant mr-2">Best Attempt: {selectedNode.bestScore}%</span>
+                )}
+                
+                <button
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-lg transition-colors flex items-center justify-center border border-outline-variant/40"
+                  title={isExpanded ? "Restore panel size" : "Maximize panel"}
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {isExpanded ? "fullscreen_exit" : "fullscreen"}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => setSelectedNode(null)}
+                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-lg transition-colors flex items-center justify-center border border-outline-variant/40"
+                  title="Close panel"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
             </div>
+
             <h2 className="text-lg font-bold text-on-surface leading-tight">{selectedNode.title}</h2>
             {selectedNode.contentType !== "CONTENT_ONLY" && (
               <p className="text-xs text-on-surface-variant mt-1">Passing Score: {selectedNode.passingScore || 70}%</p>
             )}
           </div>
 
-          {/* Details Content */}
+          {/* Details Content Body */}
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
-            {/* Description */}
             <div>
               <h3 className="text-sm font-semibold text-on-surface mb-2">Description</h3>
               <p className="text-sm text-on-surface-variant leading-relaxed">
@@ -511,7 +561,6 @@ export default function RoadmapView({ user, showToast }) {
               </p>
             </div>
 
-            {/* Markdown Content */}
             {selectedNode.content && (
               <div>
                 <h3 className="text-sm font-semibold text-on-surface mb-3">Study Guide</h3>
@@ -521,7 +570,6 @@ export default function RoadmapView({ user, showToast }) {
               </div>
             )}
 
-            {/* Curated Resources Mock */}
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-on-surface">Curated Learning Resources</h3>
               
@@ -543,7 +591,7 @@ export default function RoadmapView({ user, showToast }) {
             </div>
           </div>
 
-          {/* Footer with Quiz or Manual Complete action */}
+          {/* Footer controls */}
           <div className="p-5 border-t border-outline-variant bg-surface-container-high">
             {getStatus(selectedNode.id) === "DONE" ? (
               <div className="grid grid-cols-2 gap-3">

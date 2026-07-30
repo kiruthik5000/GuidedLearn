@@ -239,7 +239,7 @@ const isSqlCorrect = (submitted, correct) => {
     return clean(submitted) === clean(correct);
 };
 
-// POST submit SQL answers for a node
+// POST submit SQL answers for a node using Evaluation Service
 const submitSqlTest = async (req, res) => {
     try {
         const { id: nodeId } = req.params;
@@ -255,16 +255,57 @@ const submitSqlTest = async (req, res) => {
         }
 
         const questions = await sqlQuestion.find({ nodeId });
+        const evalServiceUrl = process.env.EVALUATION_SERVICE_URL || "http://localhost:3000/api/evaluate/sql";
 
         let earned = 0;
         let total = 0;
-        questions.forEach(q => {
+        const evaluations = [];
+
+        for (const q of questions) {
             total += q.points;
             const submitted = answers.find(a => a.questionId === q.id);
-            if (submitted && isSqlCorrect(submitted.answer, q.correctQuery)) {
+            let isCorrect = false;
+            let evalDetails = null;
+
+            if (submitted && submitted.answer) {
+                const snapshotName = (q.snapshots && q.snapshots.length > 0) ? q.snapshots[0] : "test_v1.db";
+                try {
+                    const response = await fetch(evalServiceUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            snapshot_name: snapshotName,
+                            actualQuery: q.correctQuery,
+                            userQuery: submitted.answer
+                        })
+                    });
+                    const evalResult = await response.json();
+                    if (evalResult.success && evalResult.data) {
+                        evalDetails = evalResult.data;
+                        const expStr = JSON.stringify(evalResult.data.expectedResult || []);
+                        const userStr = JSON.stringify(evalResult.data.userResults || []);
+                        isCorrect = expStr === userStr;
+                    } else {
+                        evalDetails = { error: evalResult.error || "Evaluation failed" };
+                    }
+                } catch (evalErr) {
+                    console.error("Evaluation service connection failed, fallback to string check:", evalErr.message);
+                    isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
+                    evalDetails = { error: `Evaluation service offline (${evalErr.message})` };
+                }
+            }
+
+            if (isCorrect) {
                 earned += q.points;
             }
-        });
+
+            evaluations.push({
+                questionId: q.id,
+                passed: isCorrect,
+                userQuery: submitted?.answer || "",
+                evaluation: evalDetails
+            });
+        }
 
         const scorePct = total > 0 ? Math.round((earned / total) * 100) : 0;
         const passed = scorePct >= node.passingScore;
@@ -287,7 +328,6 @@ const submitSqlTest = async (req, res) => {
             { upsert: true, new: true, returnDocument: 'after' }
         );
 
-        // If not passed and status was NOT_STARTED, move to IN_PROGRESS
         if (!passed && progress.status === 'NOT_STARTED') {
             progress.status = 'IN_PROGRESS';
             await progress.save();
@@ -298,7 +338,8 @@ const submitSqlTest = async (req, res) => {
             passed,
             correctCount: earned,
             total: questions.length,
-            bestScore: progress.bestScore
+            bestScore: progress.bestScore,
+            evaluations
         });
     } catch (error) {
         return res.status(500).json({ message: "Failed to submit SQL test", error: error.message });
