@@ -547,7 +547,7 @@ export default function RoadmapView({ user, showToast }) {
             </div>
 
             <h2 className="text-lg font-bold text-on-surface leading-tight">{selectedNode.title}</h2>
-            {selectedNode.contentType !== "CONTENT_ONLY" && (
+            {selectedNode.contentType !== "LESSON" && (
               <p className="text-xs text-on-surface-variant mt-1">Passing Score: {selectedNode.passingScore || 70}%</p>
             )}
           </div>
@@ -596,13 +596,13 @@ export default function RoadmapView({ user, showToast }) {
             {getStatus(selectedNode.id) === "DONE" ? (
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  onClick={selectedNode.contentType === "CONTENT_ONLY" ? handleMarkComplete : handleTakeTest}
+                  onClick={selectedNode.contentType === "LESSON" ? handleMarkComplete : handleTakeTest}
                   className="flex items-center justify-center gap-2 rounded-lg border border-outline bg-surface hover:bg-surface-container py-2.5 text-sm font-medium transition"
                 >
                   <span className="material-symbols-outlined">
-                    {selectedNode.contentType === "CONTENT_ONLY" ? "menu_book" : "replay"}
+                    {selectedNode.contentType === "LESSON" ? "menu_book" : "replay"}
                   </span>
-                  {selectedNode.contentType === "CONTENT_ONLY" ? "Review" : "Retake"}
+                  {selectedNode.contentType === "LESSON" ? "Review" : "Retake"}
                 </button>
 
                 <button
@@ -617,7 +617,7 @@ export default function RoadmapView({ user, showToast }) {
               </div>
             ) : (
               <>
-                {selectedNode.contentType === "CONTENT_ONLY" ? (
+                {selectedNode.contentType === "LESSON" ? (
                   <button
                     onClick={handleMarkComplete}
                     className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-on-primary hover:bg-primary/90 transition flex items-center justify-center gap-2"

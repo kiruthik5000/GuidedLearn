@@ -7,6 +7,7 @@ const sqlQuestionSchema = new mongoose.Schema({
     questionType: {type: String, enum: ['EASY', 'MEDIUM', 'HARD'], default: 'EASY'},
     correctQuery: {type: String, required: true},
     snapshots: {type: [], required: true},
+    tableImages: {type: []},
     points: {type: Number, required: true, default: 1},
 });
 

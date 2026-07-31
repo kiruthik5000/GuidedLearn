@@ -644,6 +644,7 @@ const clearAndSeedDB = async (req, res) => {
             questionType: "EASY",
             correctQuery: "SELECT name, location FROM departments;",
             snapshots: ["test_v1.db"],
+            tableImages: ["employees_table.png", "projects_table.png", "reviews_table.png"],
             points: 1
         });
         await sqlQObj.save();

@@ -287,7 +287,7 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-stretch flex-1">
           
           {/* LEFT SIDE: Question presentation */}
-          <div className="space-y-4 flex flex-col justify-between">
+          <div className="space-y-4 flex flex-col justify-between overflow-y-auto max-h-[600px] pr-1">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <span className="bg-primary/20 text-primary text-[10px] font-bold rounded-md px-2 py-0.5 border border-primary/30">
@@ -301,6 +301,51 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
               <h3 className="text-base md:text-lg font-bold text-on-surface leading-relaxed whitespace-pre-wrap">
                 {currentQuestion.questionText}
               </h3>
+
+              {/* Table Schema Images */}
+              {(() => {
+                const images = Array.isArray(currentQuestion.tableImages)
+                  ? currentQuestion.tableImages
+                  : typeof currentQuestion.tableImages === "string" && currentQuestion.tableImages.trim()
+                    ? [currentQuestion.tableImages]
+                    : [];
+                if (images.length === 0) return null;
+
+                return (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+                      <span className="material-symbols-outlined text-sm text-primary">schema</span>
+                      <span>Table Schemas</span>
+                    </div>
+                    <div className="flex flex-col gap-3">
+                      {images.map((imgSrc, imgIdx) => {
+                        const formattedSrc = imgSrc.startsWith("http") || imgSrc.startsWith("data:") || imgSrc.startsWith("/")
+                          ? imgSrc
+                          : `/${imgSrc}`;
+                        return (
+                          <a
+                            key={imgIdx}
+                            href={formattedSrc}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block group relative overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-container/60 shadow-sm p-2 transition-all hover:border-primary/50"
+                            title="Click to view full image in new tab"
+                          >
+                            <img
+                              src={formattedSrc}
+                              alt={`Table Schema ${imgIdx + 1}`}
+                              className="w-full h-auto object-contain rounded-lg max-h-72 group-hover:scale-[1.01] transition-transform duration-200"
+                            />
+                            <span className="absolute top-3 right-3 bg-surface/80 backdrop-blur-sm text-on-surface text-[10px] px-2 py-0.5 rounded border border-outline-variant/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 font-mono">
+                              <span className="material-symbols-outlined text-xs">open_in_new</span> View Full
+                            </span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
             
             <p className="text-[10px] text-on-surface-variant/60">

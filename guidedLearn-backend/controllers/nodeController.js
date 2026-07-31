@@ -213,11 +213,11 @@ const getSqlQuestions = async (req, res) => {
 const createSqlQuestion = async (req, res) => {
     try {
         const { id: nodeId } = req.params;
-        const { id, questionText, correctQuery, points } = req.body;
+        const { id, questionText, correctQuery, points, snapshots, tableImages } = req.body;
         if (!id || !questionText || !correctQuery) {
             return res.status(400).json({ message: "id, questionText, and correctQuery are required." });
         }
-        const question = new sqlQuestion({ id, nodeId, questionText, correctQuery, points });
+        const question = new sqlQuestion({ id, nodeId, questionText, correctQuery, points, snapshots, tableImages });
         await question.save();
         return res.status(201).json(question);
     } catch (error) {
