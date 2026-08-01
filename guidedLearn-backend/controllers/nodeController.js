@@ -37,12 +37,15 @@ const getNodes = async (req, res) => {
                 n.bestScore = prog ? (prog.bestScore || 0) : 0;
                 n.contentType = n.contentType || 'QUIZ';
 
-                // Lock logic: node is locked if parentId exists AND parent is not DONE
-                if (!n.parentId || n.parentId === '') {
+                // Lock logic: node is locked if any prerequisite or parent is not DONE
+                const prereqs = Array.isArray(n.prerequisites) && n.prerequisites.length > 0
+                    ? n.prerequisites
+                    : (n.parentId ? [n.parentId] : []);
+
+                if (prereqs.length === 0) {
                     n.locked = false; // root nodes are always unlocked
                 } else {
-                    const parentStatus = idToStatus[n.parentId];
-                    n.locked = parentStatus !== 'DONE';
+                    n.locked = prereqs.some(prereqId => idToStatus[prereqId] !== 'DONE');
                 }
             });
         } else {
@@ -239,7 +242,7 @@ const isSqlCorrect = (submitted, correct) => {
     return clean(submitted) === clean(correct);
 };
 
-// POST submit SQL answers for a node using Evaluation Service
+// POST submit SQL answers for a node using direct query comparison
 const submitSqlTest = async (req, res) => {
     try {
         const { id: nodeId } = req.params;
@@ -255,7 +258,6 @@ const submitSqlTest = async (req, res) => {
         }
 
         const questions = await sqlQuestion.find({ nodeId });
-        const evalServiceUrl = process.env.EVALUATION_SERVICE_URL || "http://localhost:3000/api/evaluate/sql";
 
         let earned = 0;
         let total = 0;
@@ -265,34 +267,9 @@ const submitSqlTest = async (req, res) => {
             total += q.points;
             const submitted = answers.find(a => a.questionId === q.id);
             let isCorrect = false;
-            let evalDetails = null;
 
             if (submitted && submitted.answer) {
-                const snapshotName = (q.snapshots && q.snapshots.length > 0) ? q.snapshots[0] : "test_v1.db";
-                try {
-                    const response = await fetch(evalServiceUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            snapshot_name: snapshotName,
-                            actualQuery: q.correctQuery,
-                            userQuery: submitted.answer
-                        })
-                    });
-                    const evalResult = await response.json();
-                    if (evalResult.success && evalResult.data) {
-                        evalDetails = evalResult.data;
-                        const expStr = JSON.stringify(evalResult.data.expectedResult || []);
-                        const userStr = JSON.stringify(evalResult.data.userResults || []);
-                        isCorrect = expStr === userStr;
-                    } else {
-                        evalDetails = { error: evalResult.error || "Evaluation failed" };
-                    }
-                } catch (evalErr) {
-                    console.error("Evaluation service connection failed, fallback to string check:", evalErr.message);
-                    isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
-                    evalDetails = { error: `Evaluation service offline (${evalErr.message})` };
-                }
+                isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
             }
 
             if (isCorrect) {
@@ -303,7 +280,10 @@ const submitSqlTest = async (req, res) => {
                 questionId: q.id,
                 passed: isCorrect,
                 userQuery: submitted?.answer || "",
-                evaluation: evalDetails
+                evaluation: {
+                    expectedQuery: q.correctQuery,
+                    userQuery: submitted?.answer || ""
+                }
             });
         }
 

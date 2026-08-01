@@ -1,6 +1,7 @@
 import User from "../models/user.js";
 import Node from "../models/node.js";
 import UserProgress from "../models/userProgress.js";
+import { generateToken } from "../middleware/authMiddleware.js";
 
 // Register user
 const register = async (req, res) => {
@@ -20,22 +21,24 @@ const register = async (req, res) => {
             return res.status(400).json({ message: "Username or Email is already registered." });
         }
 
-        // Create new user (Storing password in plain text as requested: no security/JWT/hashing)
+        // Create new user (password is automatically hashed via pre-save hook)
         const user = new User({
             username,
             email,
             password,
-            enrolledRoadmaps: [] // empty by default
+            enrolledRoadmaps: []
         });
 
         await user.save();
 
-        // Return user details without password
+        const token = generateToken({ _id: user._id, username: user.username, email: user.email });
+
         const userResponse = {
             _id: user._id,
             username: user.username,
             email: user.email,
             enrolledRoadmaps: user.enrolledRoadmaps || [],
+            token,
             createdAt: user.createdAt
         };
 
@@ -66,16 +69,20 @@ const login = async (req, res) => {
             return res.status(401).json({ message: "Invalid username/email or password." });
         }
 
-        // Direct plain-text password match
-        if (user.password !== password) {
+        // Compare hashed password via schema instance method
+        const isMatch = await user.matchPassword(password);
+        if (!isMatch) {
             return res.status(401).json({ message: "Invalid username/email or password." });
         }
+
+        const token = generateToken({ _id: user._id, username: user.username, email: user.email });
 
         const userResponse = {
             _id: user._id,
             username: user.username,
             email: user.email,
-            enrolledRoadmaps: user.enrolledRoadmaps || []
+            enrolledRoadmaps: user.enrolledRoadmaps || [],
+            token
         };
 
         return res.status(200).json({
@@ -108,7 +115,13 @@ const enroll = async (req, res) => {
 
         return res.status(200).json({
             message: "Enrolled in roadmap successfully",
-            enrolledRoadmaps: user.enrolledRoadmaps
+            enrolledRoadmaps: user.enrolledRoadmaps,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                enrolledRoadmaps: user.enrolledRoadmaps
+            }
         });
     } catch (error) {
         return res.status(500).json({ message: "Enrollment failed", error: error.message });
@@ -139,12 +152,18 @@ const unenroll = async (req, res) => {
         // Delete matching progress records for this user and nodes
         await UserProgress.deleteMany({
             userId: user._id,
-            nodeId: { $in: nodeIds }
+            $or: [{ nodeId: { $in: nodeIds } }, { resourceId: { $in: nodeIds } }]
         });
 
         return res.status(200).json({
             message: "Unenrolled from roadmap and progress reset successfully",
-            enrolledRoadmaps: user.enrolledRoadmaps
+            enrolledRoadmaps: user.enrolledRoadmaps,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                enrolledRoadmaps: user.enrolledRoadmaps
+            }
         });
     } catch (error) {
         return res.status(500).json({ message: "Unenrollment failed", error: error.message });
@@ -157,3 +176,4 @@ export default {
     enroll,
     unenroll
 };
+

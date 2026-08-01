@@ -38,7 +38,6 @@ export default function QuizView({ user, showToast }) {
 
   const handlePass = () => {
     setTestPassed(true);
-    // Broadcast progress update to the parent window
     try {
       const channel = new BroadcastChannel("guidedlearn_progress");
       channel.postMessage("refresh");
@@ -46,7 +45,6 @@ export default function QuizView({ user, showToast }) {
     } catch (e) {
       console.warn("BroadcastChannel not supported or failed:", e);
     }
-    // Fallback: storage event
     try {
       localStorage.setItem("guidedlearn_progress_refresh", Date.now().toString());
     } catch (e) {
@@ -60,9 +58,9 @@ export default function QuizView({ user, showToast }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
-        <span className="material-symbols-outlined animate-spin text-primary text-4xl">progress_activity</span>
-        <p className="text-sm text-on-surface-variant mt-4">Loading test environment...</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center font-mono text-xs text-on-surface-variant gap-3">
+        <span className="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+        <p>Loading evaluation environment...</p>
       </div>
     );
   }
@@ -70,11 +68,11 @@ export default function QuizView({ user, showToast }) {
   if (!node) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="glass-panel max-w-md w-full rounded-2xl p-6 text-center space-y-4">
-          <span className="material-symbols-outlined text-error text-5xl">error</span>
+        <div className="glass-panel max-w-md w-full rounded-2xl p-6 text-center space-y-4 border border-outline-variant/60">
+          <span className="material-symbols-outlined text-error text-4xl">error</span>
           <h2 className="text-xl font-bold text-on-surface">Test Not Found</h2>
           <p className="text-sm text-on-surface-variant">We couldn't load the quiz for this topic.</p>
-          <button onClick={handleClose} className="w-full py-2.5 bg-surface-variant text-on-surface rounded-lg hover:bg-surface-variant/80 transition-all font-semibold">
+          <button onClick={handleClose} className="w-full py-2.5 bg-surface-container border border-outline-variant text-on-surface rounded-xl hover:bg-surface-variant transition-all font-mono text-xs font-semibold">
             Close Tab
           </button>
         </div>
@@ -82,19 +80,19 @@ export default function QuizView({ user, showToast }) {
     );
   }
 
-  // Active quiz screen — FULL SCREEN layout
+  // Active quiz screen — FULL SCREEN workspace
   if (testStarted && !testPassed) {
     return (
-      <div className="h-screen w-screen bg-background flex flex-col overflow-hidden grid-bg text-on-background">
+      <div className="h-screen w-screen bg-background flex flex-col overflow-hidden grid-bg text-on-background font-sans">
         {/* Full-width header */}
-        <header className="h-14 border-b border-outline-variant bg-surface-container/60 backdrop-blur-md flex items-center justify-between px-6 shrink-0 z-10">
-          <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-            <span className="text-primary font-bold">{roadmap?.title}</span>
+        <header className="h-14 border-b border-outline-variant/50 bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 shrink-0 z-10 font-mono text-xs">
+          <div className="flex items-center gap-2 text-on-surface-variant">
+            <span className="text-primary font-semibold">{roadmap?.title}</span>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
-            <span className="text-on-surface font-medium">{node.title}</span>
+            <span className="text-on-surface font-semibold">{node.title}</span>
           </div>
-          <div className="text-xs text-on-surface-variant">
-            Passing Score: <span className="text-secondary font-bold">{node.passingScore || 70}%</span>
+          <div className="text-on-surface-variant">
+            Passing Score: <span className="text-primary font-bold">{node.passingScore || 70}%</span>
           </div>
         </header>
 
@@ -124,36 +122,35 @@ export default function QuizView({ user, showToast }) {
     );
   }
 
-  // Centered card layout for intro screen & completion screen
+  // Intro & Completion Screen
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 grid-bg">
-      <div className="max-w-xl w-full glass-panel rounded-2xl p-6 md:p-8 shadow-2xl space-y-6 border border-white/5 animate-scale-up">
-        {/* Header info */}
-        <div className="border-b border-outline-variant pb-4 text-center">
-          <p className="text-xs font-bold text-primary tracking-wider uppercase mb-1">{roadmap?.title || "GuidedLearn Pathway"}</p>
-          <h1 className="text-xl md:text-2xl font-bold text-on-surface leading-tight">{node.title}</h1>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 grid-bg font-sans">
+      <div className="max-w-xl w-full glass-panel rounded-2xl p-6 md:p-8 shadow-2xl space-y-6 border border-outline-variant/60 animate-scale-up">
+        <div className="border-b border-outline-variant/40 pb-4 text-center space-y-1">
+          <p className="text-xs font-mono font-bold text-primary tracking-wider uppercase">{roadmap?.title || "GuidedLearn Pathway"}</p>
+          <h1 className="text-xl md:text-2xl font-bold text-on-surface tracking-tight">{node.title}</h1>
         </div>
 
         {!testStarted ? (
           /* Introduction Screen */
           <div className="space-y-6">
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-on-surface">Test Overview & Rules</h2>
+            <div className="space-y-2">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-on-surface-variant">Test Overview</h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
-                You are about to start the quiz for <span className="text-on-surface font-semibold">"{node.title}"</span>.
-                Passing this test will mark this topic as completed and unlock subsequent items along your roadmap pathway.
+                You are about to start the evaluation for <span className="text-on-surface font-semibold">"{node.title}"</span>.
+                Passing will mark this topic as completed and unlock downstream pathway nodes.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 bg-surface-container/60 p-4 rounded-xl border border-outline-variant/30">
+            <div className="grid grid-cols-2 gap-4 bg-surface-container/60 p-4 rounded-xl border border-outline-variant/40 font-mono">
               <div className="text-center">
-                <span className="block text-xs text-on-surface-variant">Passing Score</span>
-                <span className="text-lg font-bold text-secondary">{node.passingScore || 70}%</span>
+                <span className="block text-[10px] text-on-surface-variant uppercase">Passing Score</span>
+                <span className="text-lg font-bold text-primary">{node.passingScore || 70}%</span>
               </div>
               <div className="text-center">
-                <span className="block text-xs text-on-surface-variant">Test Format</span>
-                <span className="text-lg font-bold text-primary">
-                  {node.contentType === "SQL_TEST" ? "SQL Query Evaluation" : "Interactive MCQ"}
+                <span className="block text-[10px] text-on-surface-variant uppercase">Format</span>
+                <span className="text-lg font-bold text-secondary">
+                  {node.contentType === "SQL_TEST" ? "SQL Query" : "Multiple Choice"}
                 </span>
               </div>
             </div>
@@ -161,13 +158,13 @@ export default function QuizView({ user, showToast }) {
             <div className="flex gap-3">
               <button
                 onClick={handleClose}
-                className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-variant transition-all active:scale-[0.98]"
+                className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => setTestStarted(true)}
-                className="flex-1 py-3 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary/95 transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2"
+                className="flex-1 py-3 bg-primary text-on-primary text-xs font-mono font-semibold rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined text-[18px]">play_arrow</span>
                 Start Test
@@ -175,23 +172,23 @@ export default function QuizView({ user, showToast }) {
             </div>
           </div>
         ) : (
-          /* Success/Completion Screen (if testPassed) */
+          /* Completion Screen */
           <div className="text-center space-y-6 animate-fade-in">
-            <div className="w-20 h-20 mx-auto rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary">
-              <span className="material-symbols-outlined text-5xl">verified</span>
+            <div className="w-16 h-16 mx-auto rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-4xl">verified</span>
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-secondary">Test Passed!</h2>
-              <p className="text-sm text-on-surface-variant">
-                Great job! You have successfully mastered this topic. Your progress is synced, and the next roadmap nodes are unlocked.
+              <h2 className="text-xl font-bold text-primary font-mono">Test Passed!</h2>
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                Great job! You passed the assessment. Progress synced across your active workspace.
               </p>
             </div>
             <button
               onClick={handleClose}
-              className="w-full py-3 bg-secondary text-on-secondary font-semibold rounded-lg hover:bg-secondary/90 transition-all flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-3 bg-primary text-on-primary font-mono text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-lg"
             >
               <span className="material-symbols-outlined text-[18px]">close</span>
-              Close Test Tab
+              Close Test Window
             </button>
           </div>
         )}
@@ -199,3 +196,4 @@ export default function QuizView({ user, showToast }) {
     </div>
   );
 }
+

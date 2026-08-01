@@ -50,17 +50,24 @@ function App() {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem("guidedlearn_user");
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
+    const syncUserFromStorage = () => {
+      try {
+        const savedUser = localStorage.getItem("guidedlearn_user");
+        if (savedUser) {
+          setUser(JSON.parse(savedUser));
+        } else {
+          setUser(null);
+        }
+      } catch (e) {
+        console.error("Failed to parse saved user from localStorage:", e);
       }
-    } catch (e) {
-      console.error("Failed to parse saved user from localStorage:", e);
-      localStorage.removeItem("guidedlearn_user");
-    } finally {
-      setLoading(false);
-    }
+    };
+
+    syncUserFromStorage();
+    setLoading(false);
+
+    window.addEventListener("guidedlearn_user_sync", syncUserFromStorage);
+    return () => window.removeEventListener("guidedlearn_user_sync", syncUserFromStorage);
   }, []);
 
   const showToast = (message, type = "success") => {
@@ -73,12 +80,14 @@ function App() {
   const handleLoginSuccess = (userData) => {
     localStorage.setItem("guidedlearn_user", JSON.stringify(userData));
     setUser(userData);
+    window.dispatchEvent(new Event("guidedlearn_user_sync"));
     showToast(`Welcome back, ${userData.username}!`, "success");
   };
 
   const handleUserUpdate = (updatedUserData) => {
     localStorage.setItem("guidedlearn_user", JSON.stringify(updatedUserData));
     setUser(updatedUserData);
+    window.dispatchEvent(new Event("guidedlearn_user_sync"));
   };
 
   const handleLogout = () => {

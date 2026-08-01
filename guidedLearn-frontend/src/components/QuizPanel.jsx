@@ -65,7 +65,7 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
         showToast(`Quiz passed with ${res.data.score}%! Node completed.`, "success");
         if (onPass) onPass();
       } else {
-        showToast(`Score: ${res.data.score}%. Need ${passingScore}% to pass. Try again!`, "error");
+        showToast(`Score: ${res.data.score}%. Need ${passingScore}% to pass.`, "error");
       }
     } catch (err) {
       showToast(err.response?.data?.message || err.message || "Failed to submit quiz.", "error");
@@ -82,49 +82,50 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <span className="material-symbols-outlined animate-spin text-primary text-4xl">progress_activity</span>
+      <div className="flex items-center justify-center py-20 font-mono text-xs text-on-surface-variant gap-2">
+        <span className="material-symbols-outlined animate-spin text-primary text-xl">progress_activity</span>
+        Fetching quiz questions...
       </div>
     );
   }
 
   if (questions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-        <span className="material-symbols-outlined text-5xl text-on-surface-variant/30">quiz</span>
-        <p className="text-base text-on-surface-variant font-medium">No practice questions available for this topic yet.</p>
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 font-mono">
+        <span className="material-symbols-outlined text-4xl text-on-surface-variant/40">quiz</span>
+        <p className="text-sm text-on-surface-variant">No practice questions available for this topic yet.</p>
       </div>
     );
   }
 
-  // Result view
+  // Result summary view
   if (result) {
     return (
       <div className="space-y-6 max-w-md mx-auto py-6 animate-scale-up">
-        <div className={`rounded-2xl p-6 text-center space-y-4 border ${
+        <div className={`rounded-2xl p-6 text-center space-y-4 border glass-panel ${
           result.passed 
-            ? "bg-secondary/10 border-secondary/20 shadow-lg shadow-secondary/5" 
-            : "bg-error/10 border-error/20 shadow-lg shadow-error/5"
+            ? "border-primary/40 text-primary shadow-xl shadow-primary/10" 
+            : "border-error/40 text-error shadow-xl shadow-error/10"
         }`}>
-          <div className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center ${
-            result.passed ? "bg-secondary/20" : "bg-error/20"
+          <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center ${
+            result.passed ? "bg-primary/20" : "bg-error/20"
           }`}>
-            <span className={`material-symbols-outlined text-5xl ${
-              result.passed ? "text-secondary font-bold" : "text-error"
+            <span className={`material-symbols-outlined text-4xl ${
+              result.passed ? "text-primary font-bold" : "text-error"
             }`}>
               {result.passed ? "verified" : "sentiment_very_dissatisfied"}
             </span>
           </div>
-          <h3 className={`text-3xl font-extrabold tracking-tight ${result.passed ? "text-secondary" : "text-error"}`}>
+          <h3 className={`text-3xl font-extrabold font-mono tracking-tight ${result.passed ? "text-primary" : "text-error"}`}>
             {result.score}%
           </h3>
           <p className="text-sm font-medium text-on-surface leading-relaxed">
             {result.passed 
-              ? "Awesome work! You passed the topic assessment successfully." 
-              : `Minimum score needed: ${passingScore}%. Let's review the topics and try again!`}
+              ? "Evaluation passed! Your roadmap node status has been updated." 
+              : `Required score: ${passingScore}%. Review the material and try again.`}
           </p>
-          <div className="text-xs text-on-surface-variant/80 bg-background/50 border border-outline-variant/30 py-2.5 rounded-lg">
-            {result.correctCount} of {result.total} Questions Correct • Best Attempt: {result.bestScore}%
+          <div className="text-xs font-mono text-on-surface-variant bg-surface-container/60 border border-outline-variant/40 py-2.5 rounded-xl">
+            {result.correctCount} of {result.total} Correct &middot; Best Attempt: {result.bestScore}%
           </div>
         </div>
 
@@ -132,9 +133,9 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
           {!result.passed && (
             <button
               onClick={handleRetry}
-              className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-variant transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-all flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">refresh</span>
+              <span className="material-symbols-outlined text-[16px]">refresh</span>
               Retry Quiz
             </button>
           )}
@@ -143,14 +144,12 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
     );
   }
 
-  // Active question details
   const currentQuestion = questions[activeIdx];
   const isMultiple = currentQuestion.type === "MULTIPLE_SELECT";
   const isTrueFalse = currentQuestion.type === "TRUE_FALSE";
   const options = isTrueFalse ? ["True", "False"] : (currentQuestion.options || []);
   const currentAnswer = answers[currentQuestion.id];
 
-  // Helper check if question has been answered
   const isQuestionAnswered = (qId) => {
     const val = answers[qId];
     if (val === undefined) return false;
@@ -160,11 +159,10 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
 
   return (
     <div className="flex flex-col md:flex-row gap-6 items-stretch h-full w-full">
-      {/* LEFT SIDEBAR: Question Navigation */}
-      <div className="w-full md:w-48 bg-surface-container/40 border border-outline-variant/40 rounded-xl p-4 shrink-0 flex flex-col justify-between space-y-4">
+      {/* Left Sidebar Question Nav */}
+      <div className="w-full md:w-48 bg-surface-container-low/50 border border-outline-variant/50 rounded-2xl p-4 shrink-0 flex flex-col justify-between space-y-4">
         <div>
-          <h4 className="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest mb-3">Questions</h4>
-          {/* Responsive Layout: Grid on small screens, vertical list on md+ */}
+          <h4 className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-widest mb-3">Questions</h4>
           <div className="grid grid-cols-5 md:grid-cols-1 gap-2">
             {questions.map((q, idx) => {
               const active = activeIdx === idx;
@@ -173,17 +171,17 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
                 <button
                   key={q.id}
                   onClick={() => setActiveIdx(idx)}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold text-center md:text-left transition-all border ${
+                  className={`py-2 px-3 rounded-xl text-xs font-mono text-center md:text-left transition-all border ${
                     active
-                      ? "bg-primary text-on-primary border-primary"
+                      ? "bg-primary text-on-primary border-primary font-semibold shadow-md"
                       : answered
-                        ? "bg-secondary/15 border-secondary/30 text-secondary"
-                        : "bg-surface border-outline-variant/50 text-on-surface-variant hover:border-outline"
+                        ? "bg-primary/10 border-primary/30 text-primary"
+                        : "bg-surface-container border-outline-variant/60 text-on-surface-variant hover:border-primary/50"
                   } flex items-center justify-center md:justify-between gap-1.5`}
                 >
                   <span className="truncate">Q{idx + 1}</span>
                   {answered && !active && (
-                    <span className="hidden md:inline material-symbols-outlined text-[12px] font-bold">check_circle</span>
+                    <span className="hidden md:inline material-symbols-outlined text-[14px] font-bold">check_circle</span>
                   )}
                 </button>
               );
@@ -191,11 +189,10 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
           </div>
         </div>
 
-        {/* Submit action block */}
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="w-full py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:bg-primary/95 transition-all text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+          className="w-full py-3 bg-primary text-on-primary font-mono text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-primary/20 active:scale-[0.98]"
         >
           {submitting ? (
             <>
@@ -211,37 +208,35 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
         </button>
       </div>
 
-      {/* MAIN TEST WORKSPACE: Split Question & Options */}
-      <div className="flex-1 flex flex-col justify-between bg-surface-container-low/40 border border-outline-variant/30 rounded-xl p-5 md:p-6 space-y-6">
+      {/* Main Question Workspace */}
+      <div className="flex-1 flex flex-col justify-between glass-panel border border-outline-variant/60 rounded-2xl p-6 space-y-6">
         
-        {/* Split Box */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start min-h-[220px]">
-          
-          {/* LEFT SIDE: Question presentation */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start min-h-[220px]">
+          {/* Question Text */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="bg-primary/20 text-primary text-[10px] font-bold rounded-md px-2 py-0.5 border border-primary/30">
+              <span className="bg-primary/10 text-primary text-[10px] font-mono font-semibold rounded-lg px-2.5 py-1 border border-primary/20 uppercase">
                 Question {activeIdx + 1} of {questions.length}
               </span>
               {isMultiple && (
-                <span className="bg-tertiary/20 text-tertiary text-[10px] font-bold rounded-md px-2 py-0.5 border border-tertiary/30">
+                <span className="bg-secondary/10 text-secondary text-[10px] font-mono font-semibold rounded-lg px-2.5 py-1 border border-secondary/20 uppercase">
                   Multiple Select
                 </span>
               )}
             </div>
             
-            <h3 className="text-base md:text-lg font-bold text-on-surface leading-relaxed">
+            <h3 className="text-base sm:text-lg font-bold text-on-surface leading-relaxed">
               {currentQuestion.questionText}
             </h3>
             
-            <p className="text-[10px] text-on-surface-variant/60">
+            <p className="text-[11px] font-mono text-on-surface-variant">
               Worth {currentQuestion.points || 1} point{currentQuestion.points !== 1 ? "s" : ""}
             </p>
           </div>
 
-          {/* RIGHT SIDE: Interactive options selection */}
+          {/* Interactive Option Selection */}
           <div className="space-y-2.5">
-            <span className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest block mb-1">Select Answer</span>
+            <span className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-wider block mb-1">Select Answer</span>
             {options.map((opt, optIdx) => {
               const optionValue = isTrueFalse ? (optIdx === 0) : optIdx;
               const isSelected = isMultiple
@@ -252,21 +247,21 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
                 <button
                   key={optIdx}
                   onClick={() => handleOptionSelect(currentQuestion.id, optionValue, isMultiple)}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm transition-all border ${
+                  className={`w-full text-left px-4 py-3 rounded-xl text-xs font-sans transition-all border ${
                     isSelected
-                      ? "bg-primary/15 border-primary/45 text-on-surface shadow-md"
-                      : "bg-surface border-outline-variant/50 text-on-surface-variant hover:border-outline"
+                      ? "bg-primary/10 border-primary text-on-surface shadow-md font-semibold"
+                      : "bg-surface-container border-outline-variant/60 text-on-surface-variant hover:border-outline"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-4.5 h-4.5 rounded-${isMultiple ? "md" : "full"} border-2 flex items-center justify-center shrink-0 transition-all ${
-                      isSelected ? "border-primary bg-primary" : "border-outline"
+                    <div className={`w-4 h-4 rounded-${isMultiple ? "md" : "full"} border flex items-center justify-center shrink-0 transition-all ${
+                      isSelected ? "border-primary bg-primary text-on-primary" : "border-outline-variant"
                     }`}>
                       {isSelected && (
-                        <span className="material-symbols-outlined text-[14px] text-on-primary font-bold">check</span>
+                        <span className="material-symbols-outlined text-[12px] font-bold">check</span>
                       )}
                     </div>
-                    <span className="font-medium">{opt}</span>
+                    <span>{opt}</span>
                   </div>
                 </button>
               );
@@ -274,25 +269,25 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
           </div>
         </div>
 
-        {/* Footer controls: Back / Next */}
-        <div className="border-t border-outline-variant/40 pt-4 flex justify-between items-center">
+        {/* Footer Next/Previous Controls */}
+        <div className="border-t border-outline-variant/40 pt-4 flex justify-between items-center text-xs font-mono">
           <button
             onClick={() => setActiveIdx(prev => Math.max(0, prev - 1))}
             disabled={activeIdx === 0}
-            className="px-4 py-2 border border-outline-variant bg-surface text-on-surface text-xs font-semibold rounded-lg hover:bg-surface-variant transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+            className="px-4 py-2 border border-outline-variant bg-surface-container text-on-surface rounded-xl hover:bg-surface-variant transition-all disabled:opacity-30 flex items-center gap-1"
           >
             <span className="material-symbols-outlined text-[16px]">chevron_left</span>
             Previous
           </button>
 
-          <span className="text-xs text-on-surface-variant">
+          <span className="text-on-surface-variant">
             {Object.keys(answers).length} of {questions.length} Answered
           </span>
 
           <button
             onClick={() => setActiveIdx(prev => Math.min(questions.length - 1, prev + 1))}
             disabled={activeIdx === questions.length - 1}
-            className="px-4 py-2 bg-surface-variant border border-outline-variant text-on-surface text-xs font-semibold rounded-lg hover:bg-surface hover:border-outline transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+            className="px-4 py-2 bg-surface-container border border-outline-variant text-on-surface rounded-xl hover:bg-surface-variant transition-all disabled:opacity-30 flex items-center gap-1"
           >
             Next
             <span className="material-symbols-outlined text-[16px]">chevron_right</span>
@@ -303,3 +298,4 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
     </div>
   );
 }
+

@@ -2,178 +2,265 @@ import React, { useState } from "react";
 import api from "../config/api";
 import { useNavigate } from "react-router-dom";
 
-export default function RegisterPage() {
+export default function RegisterPage({ showToast }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const validate = () => {
+    const errors = {};
+    if (!username.trim()) {
+      errors.username = "Username is required";
+    } else if (username.trim().length < 3) {
+      errors.username = "Username must be at least 3 characters";
+    }
+
+    if (!email.trim()) {
+      errors.email = "Email address is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!password) {
+      errors.password = "Password is required";
+    } else if (password.length < 6) {
+      errors.password = "Password must be at least 6 characters";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
+    setFormError("");
+    setSuccessMsg("");
+
+    if (!validate()) return;
+
     setLoading(true);
 
     try {
       await api.post("/api/auth/register", {
-        username,
-        email,
+        username: username.trim(),
+        email: email.trim(),
         password
       });
 
-      setSuccess("Account registered successfully! Redirecting to login...");
+      setSuccessMsg("Account created successfully! Redirecting to sign in...");
+      if (showToast) showToast("Account registered! Please log in.", "success");
+      
       setTimeout(() => {
         navigate("/login");
       }, 1500);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Registration failed.");
+      setFormError(err.response?.data?.message || err.message || "Registration failed. Username or email may already exist.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex w-full h-screen bg-background text-on-background relative overflow-hidden">
-      {/* Dynamic Background Glow Orbs */}
-      <div className="glow-orb w-[500px] h-[500px] bg-primary/10 top-[-200px] left-[-200px] animate-float-1" />
-      <div className="glow-orb w-[600px] h-[600px] bg-secondary/5 bottom-[-300px] right-[-200px] animate-float-2" />
+    <div className="flex w-full min-h-screen bg-background text-on-background relative overflow-hidden">
+      {/* Background Grid Accent */}
+      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
 
-      {/* Left Side: Illustration / Brand */}
-      <div className="hidden lg:flex w-1/2 relative bg-surface-container-lowest flex-col justify-center items-center overflow-hidden border-r border-outline-variant/20">
-        {/* Background Grid Grid-lines */}
-        <div className="absolute inset-0 grid-bg opacity-40 z-0"></div>
-        {/* Inner floating orbs */}
-        <div className="absolute w-[300px] h-[300px] bg-primary/10 rounded-full blur-[80px] top-[20%] left-[20%] animate-float-1"></div>
-        <div className="absolute w-[350px] h-[350px] bg-secondary/5 rounded-full blur-[100px] bottom-[20%] right-[10%] animate-float-2"></div>
-        
-        {/* Content Overlay */}
-        <div className="relative z-10 px-10 text-center max-w-lg space-y-6">
-          <div className="flex justify-center">
-            <div className="w-20 h-20 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center animate-float">
-              <span className="material-symbols-outlined text-[48px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>school</span>
-            </div>
+      {/* Left Side: Brand & Precision Manifesto */}
+      <div className="hidden lg:flex w-1/2 relative bg-surface-container-low flex-col justify-between p-12 overflow-hidden border-r border-outline-variant/50">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary font-mono font-bold text-lg">
+            GL
           </div>
-          <h1 className="text-4xl font-extrabold text-on-surface tracking-tight">Start Learning.</h1>
+          <span className="text-xl font-bold tracking-tight text-on-surface">GuidedLearn</span>
+        </div>
+
+        <div className="max-w-md space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-xs font-mono text-secondary uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+            Structured Pathway Creator
+          </div>
+          <h1 className="text-4xl font-extrabold text-on-surface tracking-tight leading-tight">
+            Start building your personal developer curriculum.
+          </h1>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            Create an account with GuidedLearn to construct customized paths, save your progress, and learn efficiently.
+            Create an account to unlock custom roadmaps, track module milestones, and run interactive coding evaluations.
           </p>
+        </div>
+
+        <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant border-t border-outline-variant/40 pt-4">
+          <span>ENROLLMENT: OPEN</span>
+          <span>FREE FOREVER</span>
         </div>
       </div>
 
       {/* Right Side: Register Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-transparent relative">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
-        <div className="w-full max-w-md z-10">
-          {/* Mobile Brand Header */}
-          <div className="lg:hidden mb-8 text-center">
-            <span className="material-symbols-outlined text-[48px] text-primary mb-2" style={{ fontVariationSettings: "'FILL' 1" }}>school</span>
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 relative">
+        <div className="w-full max-w-md space-y-6">
+          {/* Mobile Header */}
+          <div className="lg:hidden text-center space-y-2 mb-6">
+            <div className="inline-flex w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 items-center justify-center text-primary font-mono font-bold text-xl mx-auto">
+              GL
+            </div>
             <h1 className="text-2xl font-bold text-on-surface">GuidedLearn</h1>
           </div>
 
-          <div className="glass-panel rounded-xl p-8 shadow-2xl relative overflow-hidden">
-            
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-on-surface mb-1">Create Account</h2>
-              <p className="text-sm text-on-surface-variant">Sign up to get started.</p>
+          <div className="glass-panel rounded-2xl p-8 shadow-2xl relative overflow-hidden border border-outline-variant/60">
+            <div className="mb-6 space-y-1">
+              <h2 className="text-2xl font-bold text-on-surface tracking-tight">Create Account</h2>
+              <p className="text-sm text-on-surface-variant">Sign up to start your structured learning journey.</p>
             </div>
 
-            {error && (
-              <div className="mb-4 p-3 bg-error-container/20 border border-error/50 rounded-lg text-error text-sm">
-                {error}
-              </div>
-            )}
-
-            {success && (
-              <div className="mb-4 p-3 bg-secondary-container/20 border border-secondary/50 rounded-lg text-secondary text-sm">
-                {success}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Username */}
-              <div>
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2" htmlFor="username">
-                  Username
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="material-symbols-outlined text-outline text-[20px]">person</span>
-                  </div>
-                  <input
-                    className="block w-full pl-10 pr-3 py-2.5 border border-outline-variant rounded-lg bg-surface-container text-on-surface placeholder-outline/70 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors text-sm"
-                    id="username"
-                    placeholder="john_doe"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                  />
+            {/* Error Alert */}
+            {formError && (
+              <div role="alert" className="mb-6 p-4 bg-error-container/40 border border-error/50 rounded-xl text-on-error-container flex items-start gap-3 text-sm animate-fade-in">
+                <span className="material-symbols-outlined text-error text-[20px] shrink-0 mt-0.5">error</span>
+                <div className="space-y-1">
+                  <p className="font-semibold text-error">Registration Failed</p>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">{formError}</p>
                 </div>
               </div>
+            )}
 
-              {/* Email */}
+            {/* Success Alert */}
+            {successMsg && (
+              <div role="status" className="mb-6 p-4 bg-success-container/40 border border-primary/50 rounded-xl text-on-primary-container flex items-start gap-3 text-sm animate-fade-in">
+                <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+                <p className="text-xs text-on-surface leading-relaxed font-semibold">{successMsg}</p>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* Username Field */}
               <div>
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2" htmlFor="email">
-                  Email Address
+                <label className="block text-xs font-mono uppercase tracking-wider text-on-surface-variant mb-1.5" htmlFor="username">
+                  Username <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="material-symbols-outlined text-outline text-[20px]">mail</span>
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
+                    <span className="material-symbols-outlined text-[18px]">person</span>
                   </div>
                   <input
-                    className="block w-full pl-10 pr-3 py-2.5 border border-outline-variant rounded-lg bg-surface-container text-on-surface placeholder-outline/70 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors text-sm"
+                    id="username"
+                    type="text"
+                    className={`block w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-container border text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none transition-all text-sm ${
+                      fieldErrors.username
+                        ? "border-error focus:ring-2 focus:ring-error/40"
+                        : "border-outline-variant/80 focus:border-primary focus:ring-2 focus:ring-primary/30"
+                    }`}
+                    placeholder="e.g. dev_coder"
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (fieldErrors.username) setFieldErrors(prev => ({ ...prev, username: null }));
+                    }}
+                  />
+                </div>
+                {fieldErrors.username && (
+                  <p className="mt-1 text-xs text-error flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[14px]">warning</span>
+                    {fieldErrors.username}
+                  </p>
+                )}
+              </div>
+
+              {/* Email Field */}
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-on-surface-variant mb-1.5" htmlFor="email">
+                  Email Address <span className="text-error">*</span>
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
+                    <span className="material-symbols-outlined text-[18px]">mail</span>
+                  </div>
+                  <input
                     id="email"
                     type="email"
+                    className={`block w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-container border text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none transition-all text-sm ${
+                      fieldErrors.email
+                        ? "border-error focus:ring-2 focus:ring-error/40"
+                        : "border-outline-variant/80 focus:border-primary focus:ring-2 focus:ring-primary/30"
+                    }`}
                     placeholder="name@example.com"
-                    required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: null }));
+                    }}
                   />
                 </div>
+                {fieldErrors.email && (
+                  <p className="mt-1 text-xs text-error flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[14px]">warning</span>
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
-              {/* Password */}
+              {/* Password Field */}
               <div>
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2" htmlFor="password">
-                  Password
+                <label className="block text-xs font-mono uppercase tracking-wider text-on-surface-variant mb-1.5" htmlFor="password">
+                  Password <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="material-symbols-outlined text-outline text-[20px]">lock</span>
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
+                    <span className="material-symbols-outlined text-[18px]">lock</span>
                   </div>
                   <input
-                    className="block w-full pl-10 pr-3 py-2.5 border border-outline-variant rounded-lg bg-surface-container text-on-surface placeholder-outline/70 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors text-sm"
                     id="password"
                     type="password"
-                    placeholder="••••••••"
-                    required
+                    className={`block w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-container border text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none transition-all text-sm ${
+                      fieldErrors.password
+                        ? "border-error focus:ring-2 focus:ring-error/40"
+                        : "border-outline-variant/80 focus:border-primary focus:ring-2 focus:ring-primary/30"
+                    }`}
+                    placeholder="At least 6 characters"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: null }));
+                    }}
                   />
                 </div>
+                {fieldErrors.password && (
+                  <p className="mt-1 text-xs text-error flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[14px]">warning</span>
+                    {fieldErrors.password}
+                  </p>
+                )}
               </div>
 
-              {/* Submit Button */}
-              <div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-on-primary bg-primary hover:bg-inverse-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
-                >
-                  {loading ? "Registering..." : "Register"}
-                </button>
-              </div>
+              {/* Submit CTA */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl shadow-lg text-sm font-semibold text-on-primary bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 mt-2"
+              >
+                {loading ? (
+                  <>
+                    <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    Create Account
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </>
+                )}
+              </button>
             </form>
 
-            <div className="mt-6 text-center text-sm text-on-surface-variant">
+            <div className="mt-6 border-t border-outline-variant/40 pt-4 text-center text-sm text-on-surface-variant">
               Already have an account?{" "}
               <button
                 onClick={() => navigate("/login")}
-                className="text-primary hover:underline font-semibold transition-colors"
+                className="text-primary hover:underline font-semibold transition-colors inline-flex items-center gap-0.5"
               >
-                Log In
+                Sign In
               </button>
             </div>
           </div>
@@ -182,3 +269,4 @@ export default function RegisterPage() {
     </div>
   );
 }
+

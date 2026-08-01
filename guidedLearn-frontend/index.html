@@ -4,9 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GuidedLearn - Interactive Learning Roadmaps</title>
+    <title>GuidedLearn - Precision Learning Roadmaps</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <script>
       tailwind.config = {
@@ -62,13 +64,15 @@
               "on-tertiary-fixed": "var(--on-tertiary-fixed)"
             },
             borderRadius: {
-              "DEFAULT": "0.25rem",
+              "DEFAULT": "0.375rem",
               "lg": "0.5rem",
               "xl": "0.75rem",
+              "2xl": "1rem",
               "full": "9999px"
             },
             fontFamily: {
-              sans: ["Inter", "sans-serif"]
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"]
             }
           }
         }
@@ -76,107 +80,107 @@
     </script>
     <style>
       :root, .theme-dark {
-        --inverse-on-surface: #283044;
-        --secondary-fixed: #6ffbbe;
-        --surface-container-high: #222a3d;
-        --secondary-container: #00a572;
-        --primary-fixed-dim: #c3c0ff;
-        --surface-dim: #0b1326;
-        --on-primary-fixed-variant: #3323cc;
-        --inverse-primary: #4d44e3;
-        --on-tertiary: #472a00;
-        --surface-variant: #2d3449;
-        --surface-tint: #c3c0ff;
-        --inverse-surface: #dae2fd;
-        --primary-fixed: #e2dfff;
-        --background: #0b1326;
-        --on-secondary-fixed: #002113;
-        --on-secondary: #003824;
-        --surface-container-highest: #2d3449;
-        --outline-variant: #464555;
-        --secondary: #4edea3;
-        --on-secondary-container: #00311f;
-        --tertiary-fixed-dim: #ffb95f;
-        --on-tertiary-container: #ffd4a4;
-        --on-error: #690005;
-        --surface-container-lowest: #060e20;
-        --on-background: #dae2fd;
-        --outline: #918fa1;
-        --surface-container-low: #131b2e;
-        --on-surface-variant: #c7c4d8;
-        --on-tertiary-fixed-variant: #653e00;
-        --on-primary-fixed: #0f0069;
-        --tertiary-fixed: #ffddb8;
-        --primary: #c3c0ff;
-        --surface: #0b1326;
-        --secondary-fixed-dim: #4edea3;
-        --on-primary-container: #dad7ff;
-        --tertiary: #ffb95f;
-        --on-primary: #1d00a5;
-        --on-secondary-fixed-variant: #005236;
-        --on-surface: #dae2fd;
-        --surface-bright: #31394d;
-        --tertiary-container: #885500;
-        --on-error-container: #ffdad6;
-        --surface-container: #171f33;
-        --error-container: #93000a;
-        --error: #ffb4ab;
-        --on-tertiary-fixed: #2a1700;
-        --glass-bg: rgba(19, 27, 46, 0.6);
-        --glass-border: rgba(255, 255, 255, 0.05);
-        --glow: #c3c0ff;
+        --inverse-on-surface: #1E293B;
+        --secondary-fixed: #A5F3FC;
+        --surface-container-high: #1E293B;
+        --secondary-container: #0891B2;
+        --primary-fixed-dim: #059669;
+        --surface-dim: #090D16;
+        --on-primary-fixed-variant: #064E3B;
+        --inverse-primary: #059669;
+        --on-tertiary: #0F172A;
+        --surface-variant: #1F2937;
+        --surface-tint: #10B981;
+        --inverse-surface: #F3F4F6;
+        --primary-fixed: #D1FAE5;
+        --background: #090D16;
+        --on-secondary-fixed: #164E63;
+        --on-secondary: #0F172A;
+        --surface-container-highest: #374151;
+        --outline-variant: #1F2937;
+        --secondary: #06B6D4;
+        --on-secondary-container: #CFFAFE;
+        --tertiary-fixed-dim: #F59E0B;
+        --on-tertiary-container: #FEF3C7;
+        --on-error: #FEE2E2;
+        --surface-container-lowest: #060911;
+        --on-background: #F3F4F6;
+        --outline: #4B5563;
+        --surface-container-low: #0D1322;
+        --on-surface-variant: #9CA3AF;
+        --on-tertiary-fixed-variant: #78350F;
+        --on-primary-fixed: #064E3B;
+        --tertiary-fixed: #FEF3C7;
+        --primary: #10B981;
+        --surface: #111827;
+        --secondary-fixed-dim: #06B6D4;
+        --on-primary-container: #D1FAE5;
+        --tertiary: #F59E0B;
+        --on-primary: #0F172A;
+        --on-secondary-fixed-variant: #0891B2;
+        --on-surface: #F9FAFB;
+        --surface-bright: #1F2937;
+        --tertiary-container: #451A03;
+        --on-error-container: #FCA5A5;
+        --surface-container: #172033;
+        --error-container: #450A0A;
+        --error: #EF4444;
+        --on-tertiary-fixed: #451A03;
+        --glass-bg: rgba(17, 24, 39, 0.75);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --glow: #10B981;
       }
       
       .theme-light {
-        --inverse-on-surface: #f8fafc;
-        --secondary-fixed: #bae6fd;
-        --surface-container-high: #e2e8f0;
-        --secondary-container: #bae6fd;
-        --primary-fixed-dim: #818cf8;
-        --surface-dim: #f8fafc;
-        --on-primary-fixed-variant: #312e81;
-        --inverse-primary: #818cf8;
-        --on-tertiary: #ffffff;
-        --surface-variant: #e2e8f0;
-        --surface-tint: #4f46e5;
-        --inverse-surface: #0f172a;
-        --primary-fixed: #e0e7ff;
-        --background: #f8fafc;
-        --on-secondary-fixed: #0369a1;
-        --on-secondary: #ffffff;
-        --surface-container-highest: #cbd5e1;
-        --outline-variant: #cbd5e1;
-        --secondary: #0ea5e9;
-        --on-secondary-container: #0369a1;
-        --tertiary-fixed-dim: #f59e0b;
-        --on-tertiary-container: #78350f;
-        --on-error: #ffffff;
-        --surface-container-lowest: #ffffff;
-        --on-background: #0f172a;
-        --outline: #94a3b8;
-        --surface-container-low: #f8fafc;
+        --inverse-on-surface: #F8FAFC;
+        --secondary-fixed: #BAE6FD;
+        --surface-container-high: #E2E8F0;
+        --secondary-container: #BAE6FD;
+        --primary-fixed-dim: #059669;
+        --surface-dim: #F8FAFC;
+        --on-primary-fixed-variant: #064E3B;
+        --inverse-primary: #059669;
+        --on-tertiary: #FFFFFF;
+        --surface-variant: #E2E8F0;
+        --surface-tint: #10B981;
+        --inverse-surface: #0F172A;
+        --primary-fixed: #D1FAE5;
+        --background: #F8FAFC;
+        --on-secondary-fixed: #0369A1;
+        --on-secondary: #FFFFFF;
+        --surface-container-highest: #CBD5E1;
+        --outline-variant: #E2E8F0;
+        --secondary: #0891B2;
+        --on-secondary-container: #0369A1;
+        --tertiary-fixed-dim: #D97706;
+        --on-tertiary-container: #78350F;
+        --on-error: #991B1B;
+        --surface-container-lowest: #FFFFFF;
+        --on-background: #0F172A;
+        --outline: #94A3B8;
+        --surface-container-low: #F1F5F9;
         --on-surface-variant: #475569;
-        --on-tertiary-fixed-variant: #78350f;
-        --on-primary-fixed: #312e81;
-        --tertiary-fixed: #fef3c7;
-        --primary: #4f46e5;
-        --surface: #ffffff;
-        --secondary-fixed-dim: #0ea5e9;
-        --on-primary-container: #312e81;
-        --tertiary: #f59e0b;
-        --on-primary: #ffffff;
-        --on-secondary-fixed-variant: #0284c7;
-        --on-surface: #0f172a;
-        --surface-bright: #ffffff;
-        --tertiary-container: #d97706;
-        --on-error-container: #7f1d1d;
-        --surface-container: #f1f5f9;
-        --error-container: #fee2e2;
-        --error: #ef4444;
-        --on-tertiary-fixed: #451a03;
-        --glass-bg: rgba(255, 255, 255, 0.75);
+        --on-tertiary-fixed-variant: #78350F;
+        --on-primary-fixed: #064E3B;
+        --tertiary-fixed: #FEF3C7;
+        --primary: #059669;
+        --surface: #FFFFFF;
+        --secondary-fixed-dim: #0891B2;
+        --on-primary-container: #064E3B;
+        --tertiary: #D97706;
+        --on-primary: #FFFFFF;
+        --on-secondary-fixed-variant: #0284C7;
+        --on-surface: #0F172A;
+        --surface-bright: #FFFFFF;
+        --tertiary-container: #FEF3C7;
+        --on-error-container: #991B1B;
+        --surface-container: #F1F5F9;
+        --error-container: #FEE2E2;
+        --error: #DC2626;
+        --on-tertiary-fixed: #451A03;
+        --glass-bg: rgba(255, 255, 255, 0.85);
         --glass-border: rgba(15, 23, 42, 0.08);
-        --glow: #4f46e5;
+        --glow: #059669;
       }
 
       .material-symbols-outlined {
@@ -184,48 +188,44 @@
       }
       .glass-panel {
         background: var(--glass-bg);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border: 1px solid var(--glass-border);
       }
       .roadmap-line {
-        stroke: var(--outline-variant);
-        stroke-width: 2;
+        stroke: var(--outline);
+        stroke-width: 2.5;
         fill: none;
       }
       .roadmap-line.active {
         stroke: var(--primary);
-      }
-      .pulse-ring {
-        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-      }
-      @keyframes pulse {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: .5; transform: scale(1.1); }
+        stroke-width: 3;
       }
       .grid-bg {
-        background-size: 40px 40px;
-        background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                          linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 32px 32px;
+        background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                          linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       }
       /* Custom scrollbar */
       ::-webkit-scrollbar {
         width: 6px;
+        height: 6px;
       }
       ::-webkit-scrollbar-track {
         background: transparent;
       }
       ::-webkit-scrollbar-thumb {
-        background: var(--surface-variant); 
-        border-radius: 10px;
+        background: var(--outline); 
+        border-radius: 8px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: var(--outline-variant);
+        background: var(--on-surface-variant);
       }
     </style>
   </head>
-  <body class="bg-background text-on-background min-h-screen font-sans">
+  <body class="bg-background text-on-background min-h-screen font-sans selection:bg-primary/20 selection:text-primary">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
+

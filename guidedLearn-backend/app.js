@@ -1,6 +1,7 @@
 import express from "express";
 import fs from "fs";
 import path from "path";
+import cors from "cors";
 import connectDB from "./config/db.js";
 
 // Import Routes
@@ -16,11 +17,10 @@ const loadEnv = () => {
         if (fs.existsSync(envPath)) {
             const envContent = fs.readFileSync(envPath, "utf-8");
             envContent.split(/\r?\n/).forEach((line) => {
-                // Ignore comments or empty lines
                 if (line.trim().startsWith("#") || !line.includes("=")) return;
                 const index = line.indexOf("=");
                 const key = line.substring(0, index).trim();
-                const value = line.substring(index + 1).trim().replace(/^['"]|['"]$/g, ""); // Strip quotes if any
+                const value = line.substring(index + 1).trim().replace(/^['"]|['"]$/g, "");
                 if (key && !process.env[key]) {
                     process.env[key] = value;
                 }
@@ -35,19 +35,22 @@ loadEnv();
 
 const app = express();
 
-// Middlewares
-app.use(express.json());
+// Configured CORS Middleware
+const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || origin === clientUrl || process.env.NODE_ENV !== "production") {
+            callback(null, true);
+        } else {
+            callback(new Error("CORS policy blocked access from this origin."));
+        }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Origin", "X-Requested-With", "Content-Type", "Accept", "Authorization"]
+}));
 
-// Manual CORS Middleware
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "*");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    if (req.method === "OPTIONS") {
-        return res.sendStatus(200);
-    }
-    next();
-});
+app.use(express.json());
 
 // Setup Routes
 app.use("/api/auth", authRoutes);
