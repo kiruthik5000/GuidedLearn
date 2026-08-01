@@ -242,7 +242,7 @@ const isSqlCorrect = (submitted, correct) => {
     return clean(submitted) === clean(correct);
 };
 
-// POST submit SQL answers for a node using direct query comparison
+// POST submit SQL answers for a node using the evaluation microservice
 const submitSqlTest = async (req, res) => {
     try {
         const { id: nodeId } = req.params;
@@ -262,14 +262,46 @@ const submitSqlTest = async (req, res) => {
         let earned = 0;
         let total = 0;
         const evaluations = [];
+        const EVALUATION_SERVICE_URL = process.env.EVALUATION_SERVICE_URL || "http://localhost:3000";
 
         for (const q of questions) {
             total += q.points;
             const submitted = answers.find(a => a.questionId === q.id);
             let isCorrect = false;
+            let evalData = null;
+            let evalError = null;
 
             if (submitted && submitted.answer) {
-                isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
+                const snapshotName = (Array.isArray(q.snapshots) && q.snapshots.length > 0)
+                    ? q.snapshots[0]
+                    : (q.snapshots || "test_v1.db");
+
+                try {
+                    const evalRes = await fetch(`${EVALUATION_SERVICE_URL}/api/evaluate/sql`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            snapshot_name: snapshotName,
+                            actualQuery: q.correctQuery,
+                            userQuery: submitted.answer
+                        })
+                    });
+
+                    const resBody = await evalRes.json();
+                    if (evalRes.ok && resBody.success) {
+                        evalData = resBody.data;
+                        const expectedStr = JSON.stringify(evalData.expectedResult || []);
+                        const userStr = JSON.stringify(evalData.userResults || []);
+                        isCorrect = (expectedStr === userStr);
+                    } else {
+                        evalError = resBody.error || "Query evaluation failed";
+                        isCorrect = false;
+                    }
+                } catch (err) {
+                    console.warn("Evaluation service unreachable, falling back to local query comparison:", err.message);
+                    isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
+                    evalError = `Evaluation service unreachable: ${err.message}`;
+                }
             }
 
             if (isCorrect) {
@@ -281,8 +313,11 @@ const submitSqlTest = async (req, res) => {
                 passed: isCorrect,
                 userQuery: submitted?.answer || "",
                 evaluation: {
+                    expectedResult: evalData?.expectedResult || null,
+                    userResults: evalData?.userResults || null,
                     expectedQuery: q.correctQuery,
-                    userQuery: submitted?.answer || ""
+                    userQuery: submitted?.answer || "",
+                    error: evalError
                 }
             });
         }

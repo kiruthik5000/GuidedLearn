@@ -124,8 +124,7 @@ export default function RoadmapView({ user, showToast }) {
 
   const handleTakeTest = () => {
     if (!selectedNode) return;
-    const testUrl = `#/roadmap/${roadmapId}/test/${selectedNode.id}`;
-    window.open(testUrl, "_blank");
+    navigate(`/roadmap/${roadmapId}/test/${selectedNode.id}`);
   };
 
   const handleNextLesson = () => {
@@ -133,6 +132,14 @@ export default function RoadmapView({ user, showToast }) {
     if (currentIndex >= 0 && currentIndex < nodes.length - 1) {
       const nextNode = nodes[currentIndex + 1];
       if (nextNode) handleNodeClick(nextNode);
+    }
+  };
+
+  const handlePrevLesson = () => {
+    const currentIndex = nodes.findIndex(n => n.id === selectedNode?.id);
+    if (currentIndex > 0) {
+      const prevNode = nodes[currentIndex - 1];
+      if (prevNode) handleNodeClick(prevNode);
     }
   };
 
@@ -248,7 +255,7 @@ export default function RoadmapView({ user, showToast }) {
       {/* Main Canvas Area */}
       <main className="flex-1 flex flex-col relative h-full min-w-0 bg-background">
         {/* Top Header Bar */}
-        <header className="h-16 border-b border-outline-variant/50 bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 shrink-0 z-10">
+        <header className="h-16 border-b border-outline-variant bg-background flex items-center justify-between px-6 shrink-0 z-10">
           <div className="flex items-center gap-4 text-xs font-mono text-on-surface-variant">
             {!leftSidebarOpen && (
               <button
@@ -377,13 +384,14 @@ export default function RoadmapView({ user, showToast }) {
                 return (
                   <React.Fragment key={mainNode._id}>
                     <div
+                      key={mainNode._id}
                       ref={el => nodeRefs.current[mainNode.id] = el}
                       onClick={() => handleNodeClick(mainNode)}
                       className={`absolute z-10 w-[220px] h-[84px] cursor-pointer group transition-all duration-200 ${mainLocked ? "opacity-60" : ""}`}
                       style={{ left: `${xMain}px`, top: `${yMain}px` }}
                     >
-                      <div className={`h-full glass-panel border ${
-                        isMainSelected ? "border-primary ring-2 ring-primary/40 shadow-lg shadow-primary/10" : mainLocked ? "border-outline-variant/40" : "border-outline-variant/80 hover:border-primary/60"
+                      <div className={`h-full bg-surface-container border ${
+                        isMainSelected ? "border-primary ring-2 ring-primary/40 shadow-md" : mainLocked ? "border-outline-variant/40" : "border-outline-variant hover:border-primary/60"
                       } rounded-2xl p-3.5 flex flex-col justify-between transition-all duration-200 active:scale-[0.98]`}>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
@@ -406,7 +414,7 @@ export default function RoadmapView({ user, showToast }) {
                       const yOpt = yMain;
 
                       let optBadge = "OPTIONAL";
-                      let optBadgeClass = "bg-surface-container text-on-surface-variant border border-outline-variant/50";
+                      let optBadgeClass = "bg-surface-container-high text-on-surface-variant border border-outline-variant/50";
                       let optIcon = "star";
 
                       if (optLocked) {
@@ -427,8 +435,8 @@ export default function RoadmapView({ user, showToast }) {
                           className={`absolute z-10 w-[180px] h-[84px] cursor-pointer group transition-all duration-200 ${optLocked ? "opacity-60" : ""}`}
                           style={{ left: `${xOpt}px`, top: `${yOpt}px` }}
                         >
-                          <div className={`h-full glass-panel border border-dashed ${
-                            isOptSelected ? "border-primary ring-2 ring-primary/40" : optLocked ? "border-outline-variant/40" : "border-outline-variant/70 hover:border-primary/50"
+                          <div className={`h-full bg-surface-container border border-dashed ${
+                            isOptSelected ? "border-primary ring-2 ring-primary/40" : optLocked ? "border-outline-variant/40" : "border-outline-variant hover:border-primary/50"
                           } rounded-2xl p-3 flex flex-col justify-between transition-all duration-200 active:scale-[0.98]`}>
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-1.5">
@@ -454,7 +462,7 @@ export default function RoadmapView({ user, showToast }) {
       {/* Node Details Resizable Drawer */}
       {selectedNode && (
         <aside
-          className={`relative bg-surface-container-low border-l border-outline-variant/60 h-full flex flex-col shrink-0 z-20 shadow-2xl transition-all ${
+          className={`relative bg-surface-container border-l border-outline-variant h-full flex flex-col shrink-0 z-20 shadow-2xl transition-all ${
             isResizing ? "transition-none" : "duration-200"
           }`}
           style={{ width: isExpanded ? "100%" : `${detailWidth}px` }}
@@ -474,12 +482,12 @@ export default function RoadmapView({ user, showToast }) {
           )}
 
           {/* Drawer Header */}
-          <div className="p-5 border-b border-outline-variant/50 bg-background/80 backdrop-blur-xl">
+          <div className="p-5 border-b border-outline-variant bg-background">
             <div className="flex items-center justify-between mb-3">
               <span className={`inline-block px-2.5 py-0.5 font-mono text-[10px] font-semibold rounded-md border ${
                 getStatus(selectedNode.id) === "DONE" 
                   ? "bg-primary/10 border-primary/30 text-primary"
-                  : "bg-surface-container border-outline-variant text-on-surface-variant"
+                  : "bg-surface-container-high border-outline-variant text-on-surface-variant"
               }`}>
                 {getStatus(selectedNode.id)}
               </span>
@@ -487,7 +495,7 @@ export default function RoadmapView({ user, showToast }) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-xl transition-colors border border-outline-variant/40"
+                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl transition-colors border border-outline-variant"
                   title={isExpanded ? "Restore" : "Maximize"}
                 >
                   <span className="material-symbols-outlined text-[18px]">
@@ -497,7 +505,7 @@ export default function RoadmapView({ user, showToast }) {
 
                 <button
                   onClick={() => setSelectedNode(null)}
-                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-xl transition-colors border border-outline-variant/40"
+                  className="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl transition-colors border border-outline-variant"
                   title="Close drawer"
                 >
                   <span className="material-symbols-outlined text-[18px]">close</span>
@@ -520,7 +528,7 @@ export default function RoadmapView({ user, showToast }) {
             {selectedNode.content && (
               <div className="space-y-2">
                 <h3 className="text-xs font-mono uppercase tracking-wider text-on-surface-variant">Module Study Material</h3>
-                <div className="glass-panel rounded-2xl p-5 border border-outline-variant/60">
+                <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant">
                   {renderMarkdown(selectedNode.content)}
                 </div>
               </div>
@@ -528,7 +536,7 @@ export default function RoadmapView({ user, showToast }) {
           </div>
 
           {/* Drawer Actions */}
-          <div className="p-5 border-t border-outline-variant/50 bg-background/80 backdrop-blur-xl flex flex-col gap-3">
+          <div className="p-5 border-t border-outline-variant bg-background flex flex-col gap-3">
             {selectedNode.contentType === "LESSON" ? (
               <button
                 onClick={handleMarkComplete}
@@ -547,15 +555,24 @@ export default function RoadmapView({ user, showToast }) {
               </button>
             )}
 
-            {getStatus(selectedNode.id) === "DONE" && (
+            <div className="flex gap-2">
+              <button
+                onClick={handlePrevLesson}
+                disabled={nodes.findIndex(n => n.id === selectedNode?.id) <= 0}
+                className="flex-1 py-2.5 bg-surface-container border border-outline-variant text-on-surface font-mono text-xs font-semibold rounded-xl hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span>Previous</span>
+              </button>
               <button
                 onClick={handleNextLesson}
-                className="w-full py-2.5 bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-xs font-semibold rounded-xl hover:bg-surface-variant transition-colors flex items-center justify-center gap-2"
+                disabled={nodes.findIndex(n => n.id === selectedNode?.id) >= nodes.length - 1}
+                className="flex-1 py-2.5 bg-surface-container border border-outline-variant text-on-surface font-mono text-xs font-semibold rounded-xl hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
-                <span>Next Module</span>
+                <span>Next</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </button>
-            )}
+            </div>
           </div>
         </aside>
       )}

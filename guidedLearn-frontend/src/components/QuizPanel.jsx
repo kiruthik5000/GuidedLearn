@@ -9,6 +9,8 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
   const [result, setResult] = useState(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
+  const [showReview, setShowReview] = useState(false);
+
   useEffect(() => {
     fetchQuestions();
   }, [nodeCustomId]);
@@ -18,6 +20,7 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
     setResult(null);
     setAnswers({});
     setActiveIdx(0);
+    setShowReview(false);
     try {
       const res = await api.get(`/api/nodes/${nodeCustomId}/questions`);
       setQuestions(res.data);
@@ -29,6 +32,7 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
   };
 
   const handleOptionSelect = (questionId, value, isMultiple) => {
+    if (result && !showReview) return;
     setAnswers(prev => {
       if (isMultiple) {
         const current = prev[questionId] || [];
@@ -78,6 +82,7 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
     setResult(null);
     setAnswers({});
     setActiveIdx(0);
+    setShowReview(false);
   };
 
   if (loading) {
@@ -99,10 +104,10 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
   }
 
   // Result summary view
-  if (result) {
+  if (result && !showReview) {
     return (
       <div className="space-y-6 max-w-md mx-auto py-6 animate-scale-up">
-        <div className={`rounded-2xl p-6 text-center space-y-4 border glass-panel ${
+        <div className={`rounded-2xl p-6 text-center space-y-4 border bg-surface-container ${
           result.passed 
             ? "border-primary/40 text-primary shadow-xl shadow-primary/10" 
             : "border-error/40 text-error shadow-xl shadow-error/10"
@@ -124,21 +129,26 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
               ? "Evaluation passed! Your roadmap node status has been updated." 
               : `Required score: ${passingScore}%. Review the material and try again.`}
           </p>
-          <div className="text-xs font-mono text-on-surface-variant bg-surface-container/60 border border-outline-variant/40 py-2.5 rounded-xl">
+          <div className="text-xs font-mono text-on-surface-variant bg-surface-container-high/60 border border-outline-variant/40 py-2.5 rounded-xl">
             {result.correctCount} of {result.total} Correct &middot; Best Attempt: {result.bestScore}%
           </div>
         </div>
 
-        <div className="flex gap-4">
-          {!result.passed && (
-            <button
-              onClick={handleRetry}
-              className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-all flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[16px]">refresh</span>
-              Retry Quiz
-            </button>
-          )}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={() => setShowReview(true)}
+            className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-all flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[16px]">visibility</span>
+            Review Questions
+          </button>
+          <button
+            onClick={handleRetry}
+            className="flex-1 py-3 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-all flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[16px]">refresh</span>
+            Retry Quiz
+          </button>
         </div>
       </div>
     );
@@ -162,7 +172,14 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
       {/* Left Sidebar Question Nav */}
       <div className="w-full md:w-48 bg-surface-container-low/50 border border-outline-variant/50 rounded-2xl p-4 shrink-0 flex flex-col justify-between space-y-4">
         <div>
-          <h4 className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-widest mb-3">Questions</h4>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-widest">Questions</h4>
+            {showReview && (
+              <button onClick={() => setShowReview(false)} className="text-[10px] font-mono text-primary hover:underline">
+                Summary
+              </button>
+            )}
+          </div>
           <div className="grid grid-cols-5 md:grid-cols-1 gap-2">
             {questions.map((q, idx) => {
               const active = activeIdx === idx;
@@ -209,8 +226,21 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
       </div>
 
       {/* Main Question Workspace */}
-      <div className="flex-1 flex flex-col justify-between glass-panel border border-outline-variant/60 rounded-2xl p-6 space-y-6">
+      <div className="flex-1 flex flex-col justify-between bg-surface-container border border-outline-variant rounded-2xl p-6 space-y-6">
         
+        {showReview && (
+          <div className="flex items-center justify-between bg-surface-container-high px-4 py-2.5 rounded-xl border border-outline-variant font-mono text-xs text-on-surface">
+            <span>Reviewing Submitted Questions</span>
+            <button
+              onClick={() => setShowReview(false)}
+              className="text-primary hover:underline font-semibold flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined text-sm">assessment</span>
+              Back to Score Summary
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start min-h-[220px]">
           {/* Question Text */}
           <div className="space-y-4">
@@ -236,7 +266,9 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
 
           {/* Interactive Option Selection */}
           <div className="space-y-2.5">
-            <span className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-wider block mb-1">Select Answer</span>
+            <span className="text-[10px] font-mono font-bold text-on-surface-variant/60 uppercase tracking-wider block mb-1">
+              {showReview ? "Your Selected Answer" : "Select Answer"}
+            </span>
             {options.map((opt, optIdx) => {
               const optionValue = isTrueFalse ? (optIdx === 0) : optIdx;
               const isSelected = isMultiple
@@ -269,8 +301,8 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
           </div>
         </div>
 
-        {/* Footer Next/Previous Controls */}
-        <div className="border-t border-outline-variant/40 pt-4 flex justify-between items-center text-xs font-mono">
+        {/* Footer Next/Previous Controls with Submit fallback on last question */}
+        <div className="border-t border-outline-variant/40 pt-4 flex justify-between items-center text-xs font-mono gap-3">
           <button
             onClick={() => setActiveIdx(prev => Math.max(0, prev - 1))}
             disabled={activeIdx === 0}
@@ -280,18 +312,28 @@ export default function QuizPanel({ nodeId, nodeCustomId, passingScore, user, sh
             Previous
           </button>
 
-          <span className="text-on-surface-variant">
+          <span className="text-on-surface-variant hidden sm:inline">
             {Object.keys(answers).length} of {questions.length} Answered
           </span>
 
-          <button
-            onClick={() => setActiveIdx(prev => Math.min(questions.length - 1, prev + 1))}
-            disabled={activeIdx === questions.length - 1}
-            className="px-4 py-2 bg-surface-container border border-outline-variant text-on-surface rounded-xl hover:bg-surface-variant transition-all disabled:opacity-30 flex items-center gap-1"
-          >
-            Next
-            <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-          </button>
+          {activeIdx === questions.length - 1 ? (
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="px-5 py-2 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-md shadow-primary/20"
+            >
+              {submitting ? "Grading..." : "Submit Test"}
+              <span className="material-symbols-outlined text-[16px]">send</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setActiveIdx(prev => Math.min(questions.length - 1, prev + 1))}
+              className="px-4 py-2 bg-primary/10 border border-primary/30 text-primary font-semibold rounded-xl hover:bg-primary/20 transition-all flex items-center gap-1"
+            >
+              Next
+              <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+            </button>
+          )}
         </div>
 
       </div>

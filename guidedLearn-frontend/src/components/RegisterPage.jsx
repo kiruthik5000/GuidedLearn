@@ -53,13 +53,15 @@ export default function RegisterPage({ showToast }) {
       });
 
       setSuccessMsg("Account created successfully! Redirecting to sign in...");
-      if (showToast) showToast("Account registered! Please log in.", "success");
+      if (showToast) showToast("Account registered! Please log in.", "success", "bottom-right");
       
       setTimeout(() => {
         navigate("/login");
       }, 1500);
     } catch (err) {
-      setFormError(err.response?.data?.message || err.message || "Registration failed. Username or email may already exist.");
+      const msg = err.response?.data?.message || err.message || "Registration failed. Username or email may already exist.";
+      setFormError(msg);
+      if (showToast) showToast(msg, "error", "top-center");
     } finally {
       setLoading(false);
     }
@@ -81,7 +83,7 @@ export default function RegisterPage({ showToast }) {
 
         <div className="max-w-md space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-xs font-mono text-secondary uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
             Structured Pathway Creator
           </div>
           <h1 className="text-4xl font-extrabold text-on-surface tracking-tight leading-tight">
@@ -109,7 +111,7 @@ export default function RegisterPage({ showToast }) {
             <h1 className="text-2xl font-bold text-on-surface">GuidedLearn</h1>
           </div>
 
-          <div className="glass-panel rounded-2xl p-8 shadow-2xl relative overflow-hidden border border-outline-variant/60">
+          <div className="bg-surface-container rounded-2xl p-8 shadow-xl relative overflow-hidden border border-outline-variant">
             <div className="mb-6 space-y-1">
               <h2 className="text-2xl font-bold text-on-surface tracking-tight">Create Account</h2>
               <p className="text-sm text-on-surface-variant">Sign up to start your structured learning journey.</p>

@@ -39,7 +39,9 @@ export default function LoginPage({ onLoginSuccess }) {
 
       onLoginSuccess(response.data.user);
     } catch (err) {
-      setFormError(err.response?.data?.message || err.message || "Invalid credentials. Please verify your username and password.");
+      const msg = err.response?.data?.message || err.message || "Invalid credentials. Please verify your username and password.";
+      setFormError(msg);
+      if (showToast) showToast(msg, "error", "top-center");
     } finally {
       setLoading(false);
     }
@@ -61,7 +63,7 @@ export default function LoginPage({ onLoginSuccess }) {
 
         <div className="max-w-md space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono text-primary uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             Interactive Path Canvas
           </div>
           <h1 className="text-4xl font-extrabold text-on-surface tracking-tight leading-tight">
@@ -89,7 +91,7 @@ export default function LoginPage({ onLoginSuccess }) {
             <h1 className="text-2xl font-bold text-on-surface">GuidedLearn</h1>
           </div>
 
-          <div className="glass-panel rounded-2xl p-8 shadow-2xl relative overflow-hidden border border-outline-variant/60">
+          <div className="bg-surface-container rounded-2xl p-8 shadow-xl relative overflow-hidden border border-outline-variant">
             <div className="mb-6 space-y-1">
               <h2 className="text-2xl font-bold text-on-surface tracking-tight">Sign In</h2>
               <p className="text-sm text-on-surface-variant">Access your learning roadmaps and evaluations.</p>

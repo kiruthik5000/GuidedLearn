@@ -308,7 +308,7 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
       </div>
 
       {/* Main SQL Editor Workspace */}
-      <div className="flex-1 flex flex-col justify-between glass-panel border border-outline-variant/60 rounded-2xl p-6 space-y-6 relative overflow-hidden">
+      <div className="flex-1 flex flex-col justify-between bg-surface-container border border-outline-variant rounded-2xl p-6 space-y-6 relative overflow-hidden">
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-1">
           {/* Question & Schema */}
@@ -440,7 +440,7 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
 
       {/* LEETCODE-STYLE QUERY RESULTS DRAWER */}
       {drawerOpen && drawerContent && (
-        <div className="fixed inset-x-0 bottom-0 z-50 p-6 bg-background/95 backdrop-blur-xl border-t border-outline-variant/60 shadow-2xl transition-all duration-300 max-h-[75vh] flex flex-col rounded-t-2xl font-sans">
+        <div className="fixed inset-x-0 bottom-0 z-50 p-6 bg-surface-container border-t border-outline-variant shadow-2xl transition-all duration-300 max-h-[75vh] flex flex-col rounded-t-2xl font-sans">
           
           <div className="flex items-center justify-between pb-3 border-b border-outline-variant/40 shrink-0 font-mono">
             <div className="flex items-center gap-3">

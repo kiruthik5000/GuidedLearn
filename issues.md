@@ -52,11 +52,11 @@ All identified security vulnerabilities, code logic defects, database schema mis
 
 ## ⚡ Medium Severity Issues (REMEDIATED)
 
-### 6. External Evaluation Microservice Dependency
-- **Category**: Architecture / Simplification
+### 6. External Evaluation Microservice Integration
+- **Category**: Architecture / Evaluation
 - **Location**: `guidedLearn-backend/controllers/nodeController.js`
-- **Status**: **RESOLVED / REMOVED**
-- **Fix Applied**: Removed external microservice HTTP fetch (`http://localhost:3000/api/evaluate/sql`). SQL queries are evaluated directly within `submitSqlTest` using normalized query comparison.
+- **Status**: **RESOLVED**
+- **Fix Applied**: Routed SQL query evaluations in `submitSqlTest` through the evaluation microservice (`http://localhost:3000/api/evaluate/sql`, configurable via `EVALUATION_SERVICE_URL`) with graceful fallback to query normalization string comparison if the microservice is unreachable.
 
 ### 7. Stale User Object Synchronization in Client LocalStorage
 - **Category**: Frontend / State Management

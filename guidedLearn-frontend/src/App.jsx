@@ -29,16 +29,15 @@ function ThemeSwitcher() {
   };
 
   return (
-    <div className="fixed bottom-6 left-6 z-50 animate-fade-in-up">
+    <div className="fixed bottom-6 left-6 z-50">
       <button
         onClick={toggleTheme}
-        className="w-12 h-12 rounded-full glass-panel shadow-lg flex items-center justify-center text-primary hover:text-primary-fixed hover:scale-105 active:scale-95 transition-all duration-300 border border-primary/20 hover:border-primary/50 relative group"
+        className="w-11 h-11 rounded-xl bg-surface-container border border-outline-variant shadow-md flex items-center justify-center text-on-surface hover:bg-surface-container-high hover:border-primary/50 transition-all duration-200 active:scale-95"
         title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
       >
-        <span className="material-symbols-outlined text-xl transition-transform duration-300">
+        <span className="material-symbols-outlined text-xl">
           {theme === "dark" ? "light_mode" : "dark_mode"}
         </span>
-        <span className="absolute -top-1 -right-1 w-2 h-2 bg-secondary rounded-full pulse-ring" />
       </button>
     </div>
   );
@@ -70,11 +69,18 @@ function App() {
     return () => window.removeEventListener("guidedlearn_user_sync", syncUserFromStorage);
   }, []);
 
-  const showToast = (message, type = "success") => {
-    setToast({ message, type });
+  const showToast = (message, type = "success", position = null) => {
+    // Default position rules based on alert severity
+    const resolvedPosition = position || (
+      type === "error" ? "top-center" :
+      type === "warning" ? "top-right" :
+      type === "info" ? "top-right" : "bottom-right"
+    );
+
+    setToast({ message, type, position: resolvedPosition });
     setTimeout(() => {
       setToast(null);
-    }, 3500);
+    }, 4500);
   };
 
   const handleLoginSuccess = (userData) => {
@@ -97,7 +103,7 @@ function App() {
   };
 
   if (loading) {
-    return <div className="text-center py-20 text-on-surface-variant">Loading application...</div>;
+    return <div className="text-center py-20 text-on-surface-variant font-mono text-sm">Loading application...</div>;
   }
 
   return (
@@ -131,20 +137,45 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* Global Toast Notification System */}
+      {/* Contextual Multi-Position Notification Alert System */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-fade-in-up">
-          <div className={`glass-panel flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border-l-4 ${
-            toast.type === "success" ? "border-l-secondary text-secondary" :
-            toast.type === "error" ? "border-l-error text-error" : "border-l-primary text-primary"
+        <div className={`fixed z-50 pointer-events-auto transition-all duration-300 ${
+          toast.position === "top-center" ? "top-6 left-1/2 -translate-x-1/2 max-w-md w-[92%]" :
+          toast.position === "top-right" ? "top-6 right-6 max-w-sm w-full" :
+          toast.position === "bottom-right" ? "bottom-6 right-6 max-w-sm w-full" :
+          "top-6 left-1/2 -translate-x-1/2 max-w-md w-[92%]"
+        }`}>
+          <div className={`p-4 rounded-xl shadow-2xl border flex items-start justify-between gap-3 text-sm ${
+            toast.type === "error"
+              ? "bg-surface-container-high border-error text-error shadow-error/10"
+              : toast.type === "warning"
+              ? "bg-surface-container border-tertiary text-tertiary"
+              : toast.type === "success"
+              ? "bg-surface-container border-primary/50 text-on-surface"
+              : "bg-surface-container border-outline-variant text-on-surface"
           }`}>
-            <span className="material-symbols-outlined font-bold">
-              {toast.type === "success" ? "check_circle" :
-               toast.type === "error" ? "error" : "info"}
-            </span>
-            <span className="text-sm font-semibold text-on-surface">{toast.message}</span>
-            <button onClick={() => setToast(null)} className="ml-2 text-on-surface-variant hover:text-on-surface transition-colors">
-              <span className="material-symbols-outlined text-[18px]">close</span>
+            <div className="flex items-start gap-3">
+              <span className={`material-symbols-outlined shrink-0 text-xl font-bold mt-0.5 ${
+                toast.type === "error" ? "text-error" :
+                toast.type === "warning" ? "text-tertiary" :
+                toast.type === "success" ? "text-primary" : "text-secondary"
+              }`}>
+                {toast.type === "error" ? "error" :
+                 toast.type === "warning" ? "warning" :
+                 toast.type === "success" ? "check_circle" : "info"}
+              </span>
+              <div className="space-y-0.5">
+                {toast.type === "error" && (
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-error">System Alert / Error</p>
+                )}
+                <p className="font-medium leading-relaxed text-on-surface">{toast.message}</p>
+              </div>
+            </div>
+            <button 
+              onClick={() => setToast(null)} 
+              className="text-on-surface-variant hover:text-on-surface transition-colors shrink-0 p-1"
+            >
+              <span className="material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         </div>

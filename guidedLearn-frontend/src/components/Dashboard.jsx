@@ -220,7 +220,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
       {/* Main Container */}
       <main className="flex-1 w-full h-full overflow-y-auto flex flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-outline-variant/50 px-6 py-4 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-background border-b border-outline-variant px-6 py-4 flex items-center justify-between">
           <div className="space-y-0.5">
             <h2 className="text-xl font-bold text-on-surface tracking-tight">Overview</h2>
             <p className="text-xs text-on-surface-variant">Track your active learning pathways and modules.</p>
@@ -244,7 +244,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
           
           {/* Stats Overview Bar */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="glass-panel border border-outline-variant/60 rounded-2xl p-5 flex items-center gap-4">
+            <div className="bg-surface-container border border-outline-variant rounded-2xl p-5 flex items-center gap-4">
               <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-primary shrink-0">
                 <span className="material-symbols-outlined text-2xl">alt_route</span>
               </div>
@@ -254,7 +254,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
               </div>
             </div>
 
-            <div className="glass-panel border border-outline-variant/60 rounded-2xl p-5 flex items-center gap-4">
+            <div className="bg-surface-container border border-outline-variant rounded-2xl p-5 flex items-center gap-4">
               <div className="p-3 bg-secondary/10 border border-secondary/20 rounded-xl text-secondary shrink-0">
                 <span className="material-symbols-outlined text-2xl">check_circle</span>
               </div>
@@ -264,7 +264,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
               </div>
             </div>
 
-            <div className="glass-panel border border-outline-variant/60 rounded-2xl p-5 flex items-center gap-4">
+            <div className="bg-surface-container border border-outline-variant rounded-2xl p-5 flex items-center gap-4">
               <div className="p-3 bg-tertiary/10 border border-tertiary/20 rounded-xl text-tertiary shrink-0">
                 <span className="material-symbols-outlined text-2xl">local_fire_department</span>
               </div>
@@ -274,7 +274,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
               </div>
             </div>
 
-            <div className="glass-panel border border-outline-variant/60 rounded-2xl p-5 flex items-center gap-4">
+            <div className="bg-surface-container border border-outline-variant rounded-2xl p-5 flex items-center gap-4">
               <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-primary shrink-0">
                 <span className="material-symbols-outlined text-2xl">award_star</span>
               </div>
@@ -336,10 +336,10 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
               {loading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {[1, 2].map((i) => (
-                    <div key={i} className="glass-panel border border-outline-variant/50 rounded-2xl p-6 animate-pulse space-y-4">
-                      <div className="h-6 bg-surface-container rounded-lg w-1/2" />
-                      <div className="h-4 bg-surface-container rounded-lg w-3/4" />
-                      <div className="h-2 bg-surface-container rounded-full mt-4" />
+                    <div key={i} className="bg-surface-container border border-outline-variant rounded-2xl p-6 animate-pulse space-y-4">
+                      <div className="h-6 bg-surface-container-high rounded-lg w-1/2" />
+                      <div className="h-4 bg-surface-container-high rounded-lg w-3/4" />
+                      <div className="h-2 bg-surface-container-high rounded-full mt-4" />
                     </div>
                   ))}
                 </div>
@@ -348,7 +348,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
                   {error}
                 </div>
               ) : enrolledRoadmapsList.length === 0 ? (
-                <div className="p-8 text-center bg-surface-container/40 border border-dashed border-outline-variant/60 rounded-2xl text-on-surface-variant space-y-2">
+                <div className="p-8 text-center bg-surface-container border border-dashed border-outline-variant rounded-2xl text-on-surface-variant space-y-2">
                   <span className="material-symbols-outlined text-3xl text-on-surface-variant/50">map</span>
                   <p className="text-sm font-semibold text-on-surface">No enrolled roadmaps match your criteria.</p>
                   <p className="text-xs text-on-surface-variant">Browse available pathways below to enroll and start learning.</p>
@@ -363,7 +363,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
                       <div
                         key={r._id}
                         onClick={() => navigate(`/roadmap/${r.id}`)}
-                        className="glass-panel border border-outline-variant/60 rounded-2xl p-6 hover:border-primary/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-6"
+                        className="bg-surface-container border border-outline-variant rounded-2xl p-6 hover:border-primary/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-6 shadow-sm"
                       >
                         <div className="space-y-3">
                           <div className="flex justify-between items-start">
@@ -394,7 +394,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
                             <span className="text-on-surface-variant">Progress</span>
                             <span className="text-primary font-semibold">{percentage}%</span>
                           </div>
-                          <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                          <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
                             <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${percentage}%` }} />
                           </div>
                           <div className="flex justify-between text-[11px] font-mono text-on-surface-variant pt-1">
@@ -417,7 +417,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
                   {discoverableRoadmapsList.map((r) => (
                     <div
                       key={r._id}
-                      className="glass-panel border border-outline-variant/60 rounded-2xl p-6 flex flex-col justify-between space-y-6"
+                      className="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col justify-between space-y-6 shadow-sm"
                     >
                       <div className="space-y-3">
                         <div className="flex justify-between items-start">
@@ -451,11 +451,11 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
       {/* MODAL 1: Confirm Logout */}
       {showLogoutModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setShowLogoutModal(false)}
         >
           <div
-            className="glass-panel w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
+            className="bg-surface-container w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center space-y-3">
@@ -468,7 +468,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowLogoutModal(false)}
-                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-colors"
+                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-container-high transition-colors"
               >
                 Cancel
               </button>
@@ -489,11 +489,11 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
       {/* MODAL 2: Seed Confirmation */}
       {showSeedModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setShowSeedModal(false)}
         >
           <div
-            className="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
+            className="bg-surface-container w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center space-y-3">
@@ -508,7 +508,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowSeedModal(false)}
-                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-colors"
+                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-container-high transition-colors"
               >
                 Cancel
               </button>
@@ -526,11 +526,11 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
       {/* MODAL 3: Unenroll Confirmation */}
       {roadmapToUnenroll && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setRoadmapToUnenroll(null)}
         >
           <div
-            className="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
+            className="bg-surface-container w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-6 relative border border-outline-variant"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center space-y-3">
@@ -545,7 +545,7 @@ export default function Dashboard({ user, onLogout, showToast, onUserUpdate }) {
             <div className="flex gap-3">
               <button
                 onClick={() => setRoadmapToUnenroll(null)}
-                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-variant transition-colors"
+                className="flex-1 py-2.5 border border-outline-variant bg-surface-container text-on-surface text-xs font-mono font-semibold rounded-xl hover:bg-surface-container-high transition-colors"
               >
                 Cancel
               </button>
