@@ -16,6 +16,7 @@ router.post("/:id/submit", authenticateToken, nodeController.submitQuiz);
 // SQL Test endpoints
 router.get("/:id/sql-questions", nodeController.getSqlQuestions);
 router.post("/:id/sql-questions", authenticateToken, nodeController.createSqlQuestion);
+router.post("/:id/evaluate-sql", nodeController.evaluateSingleSql);
 router.post("/:id/submit-sql", authenticateToken, nodeController.submitSqlTest);
 
 export default router;

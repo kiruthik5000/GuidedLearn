@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import api from "../config/api";
+import {evaluation_api, api} from "../config/api";
 
 function TablePreview({ title, rows }) {
   if (!rows || !Array.isArray(rows) || rows.length === 0) {
@@ -99,7 +99,7 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
     }
   };
 
-  // Submit single question evaluation directly
+  // Submit single question evaluation directly through backend
   const handleSingleSubmit = async (questionId) => {
     const query = answers[questionId];
     if (!query || query.trim() === "") {
@@ -109,36 +109,31 @@ export default function SqlTestPanel({ nodeId, nodeCustomId, passingScore, user,
 
     setEvaluatingQuestionId(questionId);
     try {
-      const formattedAnswers = [{ questionId, answer: query.trim() }];
-      const res = await api.post(`/api/nodes/${nodeCustomId}/submit-sql`, {
-        userId: user._id,
-        answers: formattedAnswers
+      const res = await api.post(`/api/nodes/${nodeCustomId}/evaluate-sql`, {
+        questionId,
+        userQuery: query.trim()
       });
 
-      const singleEval = res.data.evaluations?.find(e => e.questionId === questionId) || {
-        passed: res.data.passed,
-        userQuery: query,
-        evaluation: null
-      };
+      const singleEval = res.data;
+      const isPassed = singleEval.passed;
 
       setQuestionEvaluations(prev => ({
         ...prev,
-        [questionId]: { passed: singleEval.passed }
+        [questionId]: { passed: isPassed }
       }));
 
       setDrawerContent({
-        passed: singleEval.passed,
+        passed: isPassed,
         userQuery: query,
         evaluation: singleEval.evaluation,
-        questionIndex: activeIdx,
-        score: res.data.score
+        questionIndex: activeIdx
       });
       setDrawerOpen(true);
 
-      if (singleEval.passed) {
+      if (isPassed) {
         showToast("Query evaluated successfully! Correct output.", "success");
       } else {
-        showToast("Query mismatch or syntax error. Inspect drawer below.", "error");
+        showToast(singleEval.evaluation?.error || "Query mismatch. Inspect drawer below.", "error");
       }
     } catch (err) {
       showToast(err.response?.data?.message || err.message || "Failed to evaluate query.", "error");

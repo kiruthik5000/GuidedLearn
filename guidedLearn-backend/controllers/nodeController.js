@@ -242,6 +242,110 @@ const isSqlCorrect = (submitted, correct) => {
     return clean(submitted) === clean(correct);
 };
 
+// Helper to poll evaluation service for async job completion
+const pollEvaluationJob = async (payload) => {
+    const urls = process.env.EVALUATION_SERVICE_URL
+        ? [process.env.EVALUATION_SERVICE_URL, "http://localhost:3000", "http://localhost:8000"]
+        : ["http://localhost:3000", "http://localhost:8000"];
+
+    let lastError = null;
+    for (const baseUrl of urls) {
+        try {
+            const evalRes = await fetch(`${baseUrl}/api/evaluate/sql`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!evalRes.ok) continue;
+            const resBody = await evalRes.json();
+            if (!resBody.success || !resBody.job_id) continue;
+
+            const jobId = resBody.job_id;
+            const startTime = Date.now();
+            const timeoutMs = 30000;
+            const pollIntervalMs = 500;
+
+            while (Date.now() - startTime < timeoutMs) {
+                const statusRes = await fetch(`${baseUrl}/status/${jobId}`);
+                if (statusRes.ok) {
+                    const statusBody = await statusRes.json();
+                    const jobData = statusBody.data;
+                    if (jobData && jobData.status === "completed") {
+                        return { success: true, data: jobData.result };
+                    } else if (jobData && jobData.status === "failed") {
+                        return { success: false, error: jobData.error || "Job processing failed" };
+                    }
+                }
+                await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+            }
+        } catch (err) {
+            lastError = err.message;
+        }
+    }
+    throw new Error(lastError || "Evaluation service unreachable");
+};
+
+// POST evaluate single SQL question directly
+const evaluateSingleSql = async (req, res) => {
+    try {
+        const { id: nodeId } = req.params;
+        const { questionId, userQuery } = req.body;
+
+        if (!questionId || !userQuery) {
+            return res.status(400).json({ message: "questionId and userQuery are required." });
+        }
+
+        const q = await sqlQuestion.findOne({ id: questionId, nodeId });
+        if (!q) {
+            return res.status(404).json({ message: "SQL Question not found." });
+        }
+
+        const snapshotName = (Array.isArray(q.snapshots) && q.snapshots.length > 0)
+            ? q.snapshots[0]
+            : (q.snapshots || "test_v1.db");
+
+        let isCorrect = false;
+        let evalData = null;
+        let evalError = null;
+
+        try {
+            const result = await pollEvaluationJob({
+                snapshot_name: snapshotName,
+                actualQuery: q.correctQuery,
+                userQuery: userQuery
+            });
+
+            if (result.success) {
+                evalData = result.data;
+                const expectedStr = JSON.stringify(evalData.expectedResult || []);
+                const userStr = JSON.stringify(evalData.userResults || []);
+                isCorrect = (expectedStr === userStr);
+            } else {
+                evalError = result.error || "Query evaluation failed";
+                isCorrect = false;
+            }
+        } catch (err) {
+            evalError = `Evaluation Service Error: ${err.message}`;
+            isCorrect = false;
+        }
+
+        return res.status(200).json({
+            success: true,
+            passed: isCorrect,
+            evaluation: {
+                expectedResult: evalData?.expectedResult || null,
+                userResults: evalData?.userResults || null,
+                expectedQuery: q.correctQuery,
+                userQuery: userQuery,
+                error: evalError
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Evaluation service failed to process query", error: error.message });
+    }
+};
+
 // POST submit SQL answers for a node using the evaluation microservice
 const submitSqlTest = async (req, res) => {
     try {
@@ -262,7 +366,6 @@ const submitSqlTest = async (req, res) => {
         let earned = 0;
         let total = 0;
         const evaluations = [];
-        const EVALUATION_SERVICE_URL = process.env.EVALUATION_SERVICE_URL || "http://localhost:3000";
 
         for (const q of questions) {
             total += q.points;
@@ -277,30 +380,24 @@ const submitSqlTest = async (req, res) => {
                     : (q.snapshots || "test_v1.db");
 
                 try {
-                    const evalRes = await fetch(`${EVALUATION_SERVICE_URL}/api/evaluate/sql`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            snapshot_name: snapshotName,
-                            actualQuery: q.correctQuery,
-                            userQuery: submitted.answer
-                        })
+                    const result = await pollEvaluationJob({
+                        snapshot_name: snapshotName,
+                        actualQuery: q.correctQuery,
+                        userQuery: submitted.answer
                     });
 
-                    const resBody = await evalRes.json();
-                    if (evalRes.ok && resBody.success) {
-                        evalData = resBody.data;
+                    if (result.success) {
+                        evalData = result.data;
                         const expectedStr = JSON.stringify(evalData.expectedResult || []);
                         const userStr = JSON.stringify(evalData.userResults || []);
                         isCorrect = (expectedStr === userStr);
                     } else {
-                        evalError = resBody.error || "Query evaluation failed";
+                        evalError = result.error || "Query evaluation failed";
                         isCorrect = false;
                     }
                 } catch (err) {
-                    console.warn("Evaluation service unreachable, falling back to local query comparison:", err.message);
-                    isCorrect = isSqlCorrect(submitted.answer, q.correctQuery);
-                    evalError = `Evaluation service unreachable: ${err.message}`;
+                    evalError = `Evaluation Service Error: ${err.message}`;
+                    isCorrect = false;
                 }
             }
 
@@ -340,21 +437,16 @@ const submitSqlTest = async (req, res) => {
         let progress = await UserProgress.findOneAndUpdate(
             { userId, resourceId: node._id },
             updateObj,
-            { upsert: true, new: true, returnDocument: 'after' }
+            { new: true, upsert: true }
         );
 
-        if (!passed && progress.status === 'NOT_STARTED') {
-            progress.status = 'IN_PROGRESS';
-            await progress.save();
-        }
-
         return res.status(200).json({
-            score: scorePct,
             passed,
-            correctCount: earned,
-            total: questions.length,
-            bestScore: progress.bestScore,
-            evaluations
+            score: scorePct,
+            total,
+            correctCount: evaluations.filter(e => e.passed).length,
+            evaluations,
+            progress
         });
     } catch (error) {
         return res.status(500).json({ message: "Failed to submit SQL test", error: error.message });
@@ -370,5 +462,6 @@ export default {
     submitQuiz,
     getSqlQuestions,
     createSqlQuestion,
+    evaluateSingleSql,
     submitSqlTest
 };
